@@ -1,0 +1,519 @@
+<title>Global Startup Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one calm column, big motion moments (network hero, marquee, spotlight), simple cards. */
+:root{
+  --bg:#F3F7F4;--surface:#FFFFFF;--ink:#0C1F16;--mute:#5A6F63;--line:#DAE6DF;
+  --accent:#0EA567;--accent-ink:#055F3A;--accent-soft:#DCF5E8;--sun:#EFAE1A;--sky:#3E7BF5;
+  --blob1:#A8EBC8;--blob2:#C3D6FF;--blob3:#FFE8A8;--net:14,165,103;--sunrgb:239,174,26;--glow:14,165,103;
+  --est-bg:#D9F4E5;--est-fg:#07603B;--gro-bg:#DFE9FF;--gro-fg:#1F4FB5;--ear-bg:#FFEFC9;--ear-fg:#855500;--exp-bg:#F2E2F7;--exp-fg:#7A2C8E;
+  --warn-bg:#FFEFD0;--warn-fg:#855500;--shadow:0 18px 40px -22px rgba(12,31,22,.35);--ibg:90%;--ifg:30%;--ibs:55%;
+  --fd:'Space Grotesk',system-ui,sans-serif;--fb:'Inter',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#07120D;--surface:#0E201A;--ink:#E7F3EC;--mute:#8CA799;--line:#1B3228;
+  --accent:#3EDB98;--accent-ink:#86F2C0;--accent-soft:#11382A;--sun:#F5C04A;--sky:#7BA3FF;
+  --blob1:#0F4A33;--blob2:#17306B;--blob3:#4A3A0C;--net:62,219,152;--sunrgb:245,192,74;--glow:62,219,152;
+  --est-bg:#12402D;--est-fg:#8DF1C2;--gro-bg:#1A2E59;--gro-fg:#A9C3FF;--ear-bg:#47360B;--ear-fg:#F5CE74;--exp-bg:#3C1F47;--exp-fg:#E3B2F2;
+  --warn-bg:#47360B;--warn-fg:#F5CE74;--shadow:0 18px 40px -22px rgba(0,0,0,.7);--ibg:20%;--ifg:72%;--ibs:35%;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#07120D;--surface:#0E201A;--ink:#E7F3EC;--mute:#8CA799;--line:#1B3228;
+  --accent:#3EDB98;--accent-ink:#86F2C0;--accent-soft:#11382A;--sun:#F5C04A;--sky:#7BA3FF;
+  --blob1:#0F4A33;--blob2:#17306B;--blob3:#4A3A0C;--net:62,219,152;--sunrgb:245,192,74;--glow:62,219,152;
+  --est-bg:#12402D;--est-fg:#8DF1C2;--gro-bg:#1A2E59;--gro-fg:#A9C3FF;--ear-bg:#47360B;--ear-fg:#F5CE74;--exp-bg:#3C1F47;--exp-fg:#E3B2F2;
+  --warn-bg:#47360B;--warn-fg:#F5CE74;--shadow:0 18px 40px -22px rgba(0,0,0,.7);--ibg:20%;--ifg:72%;--ibs:35%;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.55;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+h1,h2,h3{font-family:var(--fd);letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1160px;margin:0 auto;width:100%}
+.shot{margin:26px 0 6px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}.shot img{display:block;width:100%;max-height:360px;object-fit:cover}.shot figcaption{padding:12px 16px;font-size:13px;color:var(--mute)}.shot a{color:var(--accent-ink);font-weight:600}
+/* ambient blobs */
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.blob.b1{background:var(--blob1);left:-12vmax;top:-10vmax}
+.blob.b2{background:var(--blob2);right:-14vmax;top:20vh;animation-duration:28s;animation-delay:-6s}
+.blob.b3{background:var(--blob3);left:20vw;bottom:-22vmax;animation-duration:32s;animation-delay:-12s;opacity:.4}
+@keyframes drift{to{transform:translate3d(8vmax,5vmax,0) scale(1.15)}}
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;align-items:center;gap:14px;padding:12px 0}
+.top::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;z-index:-1;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 72%,transparent)}
+.logo{font-family:var(--fd);font-weight:700;font-size:18px;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.logo i{width:26px;height:26px;border-radius:9px;background:var(--accent);display:grid;place-items:center;animation:pulse 3.4s ease-in-out infinite}
+.logo i svg{width:16px;height:16px;stroke:var(--bg);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(var(--glow),.45)}50%{box-shadow:0 0 0 9px rgba(var(--glow),0)}}
+nav{display:flex;gap:2px;margin-left:auto;position:relative}
+nav a{padding:7px 13px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mute);transition:color .25s,background .25s}
+nav a:hover{color:var(--ink)}nav a.on{color:var(--accent-ink);background:var(--accent-soft)}
+.search{position:relative;width:38px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.search:focus-within,.search.has{width:min(230px,38vw)}
+.search input{width:100%;height:38px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px 0 38px;font:inherit;font-size:14px;transition:border-color .25s,box-shadow .25s}
+.search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(var(--glow),.16)}
+.search svg{position:absolute;left:11px;top:10px;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;pointer-events:none}
+.tbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .25s}
+.tbtn:hover{transform:rotate(25deg) scale(1.06);border-color:var(--accent)}
+.tbtn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
+/* views */
+#view{padding-block:8px 80px}
+.enter>*{animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--s,0)*70ms)}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.rv{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.pre{opacity:.3;transform:translateY(26px)}
+/* hero */
+.hero{position:relative;border-radius:28px;overflow:hidden;margin-top:6px;border:1px solid var(--line);background:transparent}
+#net{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:none}
+body.home #net{display:block}
+.hero .in{position:relative;padding:clamp(40px,7vw,84px) clamp(20px,5vw,64px) clamp(32px,5vw,56px);display:grid;gap:22px;max-width:780px}
+.hero h1{font-size:clamp(40px,7.4vw,84px);font-weight:700}
+.hero h1 span{display:inline-block;animation:word .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--w)*110ms + 150ms)}
+.hero h1 em{font-style:normal;color:var(--accent)}
+@keyframes word{from{opacity:0;transform:translateY(46px) rotate(4deg);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.hero p.lead{font-size:clamp(16px,2vw,20px);color:var(--mute);max-width:520px;animation:up .8s .85s both}
+.cta{display:flex;gap:10px;flex-wrap:wrap;animation:up .8s 1s both}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:99px;font-weight:600;font-size:15px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.btn.p{background:var(--accent);color:var(--bg)}.btn.g{border:1px solid var(--line);background:var(--surface)}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.btn:active{transform:scale(.97)}
+.btn.p::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:shine 3.6s 1.6s infinite}
+@keyframes shine{to{transform:translateX(120%)}}
+.stats{display:flex;gap:clamp(18px,4vw,44px);flex-wrap:wrap;animation:up .8s 1.15s both}
+.stat b{display:block;font-family:var(--fd);font-size:clamp(28px,4vw,42px);font-weight:700;color:var(--accent)}
+.stat span{font-size:13px;color:var(--mute)}
+/* marquee */
+.marq{margin:34px -16px 0;overflow:hidden;display:grid;gap:10px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:10px;width:max-content;animation:slide 60s linear infinite}
+.track.r{animation-direction:reverse;animation-duration:75s}
+.marq:hover .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.pill{padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;white-space:nowrap;transition:background .25s,color .25s,transform .25s}
+.pill:hover{background:var(--accent);color:var(--bg);transform:translateY(-2px)}
+/* section titles */
+.sec{margin-top:clamp(56px,8vw,96px)}
+.sec h2{font-size:clamp(28px,4vw,44px)}
+.sec .sub{color:var(--mute);margin-top:8px;max-width:520px}
+.sechead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.link{font-weight:600;color:var(--accent-ink);display:inline-flex;gap:6px;align-items:center}
+.link span{transition:transform .3s}.link:hover span{transform:translateX(5px)}
+/* spotlight */
+.spot{position:relative;display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center;border-radius:28px;padding:clamp(24px,4vw,48px);overflow:hidden;
+  background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);min-height:300px}
+.spot .tag{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.spot h3{font-size:clamp(30px,4.6vw,54px);margin:10px 0 12px}
+.spot p{color:var(--mute);font-size:18px;max-width:480px}
+.spot .body{animation:up .8s both}
+.spot .ringbox{display:grid;place-items:center;animation:up .8s .1s both}
+.dots{display:flex;gap:8px;margin-top:22px}
+.dots button{height:6px;width:22px;border-radius:9px;background:var(--line);position:relative;overflow:hidden;transition:width .4s}
+.dots button.on{width:54px}.dots button.on::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left;animation:fill 6s linear both}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.spot:hover .dots button.on::after{animation-play-state:paused}
+/* category cards */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.cat{position:relative;text-align:left;padding:20px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(6px);overflow:hidden;display:grid;gap:30px;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s}
+.cat::before{content:"";position:absolute;inset:auto -30% -70% -30%;height:100%;border-radius:50%;background:var(--accent);transform:translateY(60%);transition:transform .6s cubic-bezier(.2,.8,.2,1);z-index:0}
+.cat:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--accent)}
+.cat:hover::before{transform:translateY(8%)}
+.cat>*{position:relative;z-index:1;transition:color .4s}
+.cat:hover>*{color:var(--bg)}
+.cat svg{width:30px;height:30px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .6s cubic-bezier(.3,1.6,.4,1),stroke .4s}
+.cat:hover svg{stroke:var(--bg);transform:rotate(-12deg) scale(1.25)}
+.cat b{font-family:var(--fd);font-size:17px;display:block}.cat small{font-size:13px;color:var(--mute);transition:color .4s}.cat:hover small{color:var(--bg)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{--mx:50%;--my:50%;--rx:0deg;--ry:0deg;position:relative;display:flex;flex-direction:column;gap:14px;padding:10px 10px 20px;border-radius:22px;border:1px solid var(--line);background:var(--surface);min-width:0;
+  transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out,border-color .3s,box-shadow .4s;
+  animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i),14)*45ms)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(var(--glow),.16),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}.card:hover::before{opacity:1}
+.card .nm{font-family:var(--fd);font-size:20px;font-weight:600;line-height:1.15}
+.card .mt{font-size:13px;color:var(--mute);margin-top:3px}
+.card .tx{color:var(--ink);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;animation:fade .5s both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card .ft{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pillst{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px}
+.st-Established{background:var(--est-bg);color:var(--est-fg)}.st-Growing{background:var(--gro-bg);color:var(--gro-fg)}.st-Early-stage{background:var(--ear-bg);color:var(--ear-fg)}.st-Experimental{background:var(--exp-bg);color:var(--exp-fg)}
+.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.ring{position:relative;flex:none;display:grid;place-items:center}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-linecap:round}
+.ring .t{stroke:var(--line)}.ring .v{stroke:var(--accent);transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1) .15s}
+.ring b{position:absolute;font-family:var(--fd);font-weight:700}
+/* explore controls */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+.chip:hover{transform:translateY(-2px);border-color:var(--accent)}
+.chip.on{background:var(--accent);color:var(--bg);border-color:var(--accent);transform:scale(1.05)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0 22px}
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:4px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.seg .th{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:99px;background:var(--accent-soft);border:1px solid var(--accent);transform:translateX(calc(var(--i)*100%));transition:transform .45s cubic-bezier(.3,1.3,.4,1)}
+.seg button{position:relative;padding:7px 14px;font-size:13.5px;font-weight:500;color:var(--mute);border-radius:99px;transition:color .3s;white-space:nowrap}
+.seg button.on{color:var(--accent-ink)}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:9px 14px;transition:border-color .25s}
+select:hover{border-color:var(--accent)}
+.count{margin-left:auto;color:var(--mute);font-size:14px}.count b{color:var(--ink);font-family:var(--fd);font-size:20px}
+.empty{padding:60px 0;text-align:center;color:var(--mute);animation:up .6s both}
+/* profile */
+.back{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-weight:500;margin:10px 0 20px;transition:color .25s,transform .3s}
+.back:hover{color:var(--accent-ink);transform:translateX(-5px)}
+.ph{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.ph h1{font-size:clamp(36px,6vw,68px)}
+.ph .mt{color:var(--mute);margin-top:10px;font-size:16px}
+.callout{margin-top:22px;padding:clamp(20px,3vw,32px);border-radius:24px;border:1px solid var(--line);background:var(--surface);position:relative;overflow:hidden}
+.callout small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.callout p{font-family:var(--fd);font-size:clamp(20px,2.8vw,30px);font-weight:500;line-height:1.25;margin-top:8px;max-width:760px}
+.callout.hi{background:linear-gradient(135deg,var(--accent-soft),var(--surface))}
+.callout .ul{display:block;height:3px;border-radius:3px;background:var(--accent);margin-top:16px;transform-origin:left;animation:grow 1.2s .5s cubic-bezier(.2,.8,.2,1) both;width:90px}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:14px}
+.mini{padding:22px;border-radius:22px;border:1px solid var(--line);background:var(--surface);min-width:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.mini:hover{transform:translateY(-5px);border-color:var(--accent)}
+.mini small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mini p{margin-top:8px;font-size:15.5px}
+.facts{display:flex;gap:10px 34px;flex-wrap:wrap;margin-top:24px}
+.facts div{min-width:0}.facts small{display:block;color:var(--mute);font-size:12px}.facts span{font-weight:600}
+.tech{display:flex;gap:16px;align-items:flex-start;margin-top:14px;padding:22px;border-radius:22px;background:var(--accent-soft)}
+.tech .orb{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);position:relative}
+.tech .orb::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);animation:ripple 2.4s ease-out infinite}
+@keyframes ripple{from{transform:scale(1);opacity:.8}to{transform:scale(2.2);opacity:0}}
+.tech h3{font-size:18px;margin-bottom:4px}.tech p{color:var(--mute);font-size:15px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.note{margin-top:26px;font-size:13px;color:var(--mute);max-width:640px}
+/* learn + ideas */
+.learn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.lc{padding:24px;border-radius:22px;border:1px solid var(--line);background:var(--surface);transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s;animation:up .7s both;animation-delay:calc(min(var(--i),14)*45ms)}
+.lc:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:var(--shadow)}
+.lc h3{font-size:19px;margin-bottom:8px}.lc p{color:var(--mute);font-size:15px}
+.lc .tags{margin-top:14px}.mini-pill{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.tabs{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;border:1px solid var(--line);background:var(--surface);margin:18px 0 24px}
+.tabs .th{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:var(--accent-soft);border:1px solid var(--accent);transform:translateX(calc(var(--i)*100%));transition:transform .45s cubic-bezier(.3,1.3,.4,1)}
+.tabs button{position:relative;padding:9px 22px;font-weight:500;font-size:14px;color:var(--mute);border-radius:99px}.tabs button.on{color:var(--accent-ink)}
+.acc{display:grid;gap:10px}
+.ac{border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden;transition:border-color .3s,box-shadow .4s;animation:up .6s both;animation-delay:calc(min(var(--i),16)*35ms)}
+.ac:hover,.ac.open{border-color:var(--accent)}.ac.open{box-shadow:var(--shadow)}
+.ac>button{width:100%;display:flex;gap:16px;align-items:center;padding:18px 22px;text-align:left}
+.ac .n{font-family:var(--fd);font-weight:700;color:var(--accent);min-width:28px}
+.ac .h{flex:1;min-width:0}.ac .h b{font-family:var(--fd);font-size:18px;display:block}.ac .h span{color:var(--mute);font-size:14px}
+.ac .pl{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);position:relative;flex:none;transition:transform .5s cubic-bezier(.3,1.3,.4,1),background .3s}
+.ac .pl::before,.ac .pl::after{content:"";position:absolute;left:7px;right:7px;top:12px;height:2px;background:var(--ink);border-radius:2px}
+.ac .pl::after{transform:rotate(90deg);transition:transform .4s}
+.ac.open .pl{transform:rotate(180deg);background:var(--accent-soft)}.ac.open .pl::after{transform:rotate(0)}
+.ac .bd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
+.ac.open .bd{grid-template-rows:1fr}
+.ac .bd>div{overflow:hidden;min-height:0}
+.ac .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 24px;padding:0 22px 22px 66px}
+.ac .rows small{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ac .rows p{font-size:15px;margin-top:2px}
+.hist{display:grid;gap:12px}
+.hc{display:grid;grid-template-columns:1fr 1.2fr;gap:8px 28px;padding:22px;border-radius:22px;border:1px solid var(--line);background:var(--surface);animation:up .6s both;animation-delay:calc(var(--i)*60ms)}
+.hc h3{font-size:19px}.hc small{color:var(--mute)}.hc p{font-size:15px}
+.foot{margin-top:80px;padding-top:24px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;max-width:700px}
+
+/* illustrations */
+.art{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:16/7;--f:hsl(var(--h) 55% var(--ifg));
+  background:linear-gradient(135deg,hsl(var(--h) var(--ibs) var(--ibg)),hsl(calc(var(--h) + 35) var(--ibs) calc(var(--ibg) - 6%)))}
+.art svg{width:100%;height:100%;display:block}
+.art .s{stroke:var(--f);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.art .f{fill:var(--f);stroke:none}.art .fs{fill:var(--f);fill-opacity:.2;stroke:none}.art .sn{fill:var(--sun);stroke:none}.art .sl{stroke:var(--sun);fill:none;stroke-width:3;stroke-linecap:round}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.card:not(:has(.art)){padding-top:20px}
+.art .mono{position:absolute;left:10px;bottom:9px;width:30px;height:30px;border-radius:10px;background:var(--surface);color:var(--ink);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:15px;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.art.big{aspect-ratio:auto;height:clamp(150px,27vw,270px);border-radius:24px;margin-top:20px}
+.art.big .mono{width:42px;height:42px;font-size:20px;left:16px;bottom:14px;border-radius:14px}
+.art .a{transform-box:fill-box;transform-origin:center}
+.flt{animation:flt 3.2s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-7px)}}
+.pls{animation:pls 2.2s ease-in-out infinite}@keyframes pls{50%{transform:scale(1.28);opacity:.55}}
+.spn{animation:spn 9s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+.bub{animation:bub 3.2s linear infinite}@keyframes bub{from{transform:translateY(0);opacity:0}20%{opacity:1}to{transform:translateY(-62px);opacity:0}}
+.mov{animation:mov 6s ease-in-out infinite alternate}@keyframes mov{from{transform:translateX(-40px)}to{transform:translateX(80px)}}
+.swm{animation:swm 7s ease-in-out infinite alternate}@keyframes swm{from{transform:translateX(-40px)}to{transform:translateX(110px)}}
+.dsh{stroke-dasharray:5 7;animation:dsh 1s linear infinite}@keyframes dsh{to{stroke-dashoffset:-24}}
+.blk{animation:blk 1.8s ease-in-out infinite}@keyframes blk{50%{opacity:.25}}
+.fal{animation:fal 1.8s linear infinite}@keyframes fal{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(30px);opacity:0}}
+.scn{animation:scn 2.4s ease-in-out infinite alternate}@keyframes scn{to{transform:translateY(54px)}}
+.spot .ringbox{position:relative;display:grid;place-items:center;width:100%}
+.spot .art{aspect-ratio:4/3;border-radius:22px}
+.spot .rg{position:absolute;right:12px;bottom:12px;background:var(--surface);border-radius:50%;padding:6px;box-shadow:var(--shadow)}
+.card .hd,.card .tx,.card .ft{padding:0 10px}
+.clr{margin-top:14px}
+/* skeleton */
+.skel{height:190px;border-radius:22px;background:linear-gradient(100deg,var(--surface) 30%,var(--line) 50%,var(--surface) 70%);background-size:300% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-300% 0}}
+@media (max-width:760px){
+  .spot{grid-template-columns:1fr}.spot .ringbox{justify-self:start}
+  nav a{padding:7px 9px;font-size:13px}.top{gap:8px;flex-wrap:wrap}.logo span{display:none}
+  .hc{grid-template-columns:1fr}.ac .rows{padding-left:22px}.count{margin-left:0;width:100%}
+}
+@media (max-width:520px){nav{order:5;width:100%;overflow-x:auto;margin-left:0;scrollbar-width:none}.search{margin-left:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .marq .track{animation:none}.rv.pre{opacity:1;transform:none}}
+</style>
+
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#home"><i><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-5 6-8 10-10"/></svg></i><span>Startup Explorer</span></a>
+    <nav id="nav" aria-label="Main"></nav>
+    <label class="search" id="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search startups" autocomplete="off"></label>
+    <button class="tbtn" id="theme" aria-label="Switch theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+  </header>
+  <main id="view"><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></main>
+</div>
+
+<script>
+const GLOSS={"laser_weeding": ["Laser & precision weeding", "Cameras and AI spot each weed; a laser (or tiny mechanical tool) destroys it at the growing point. No herbicide is used, and the AI model improves as more machines share data."], "harvest_robot": ["How harvesting robots find fruit", "Cameras and depth sensors find ripe fruit by colour, shape and size. A soft gripper or vacuum picks it, and the AI decides ripeness and the best path to avoid leaves and branches. Speed and bruising are the hard parts."], "microbial_n": ["Microbial fertiliser", "Some microbes can pull nitrogen from air and hand it to a plant. Companies select or gene-edit these microbes so they stay on roots and keep feeding the crop, replacing part of factory-made nitrogen."], "synbio": ["Synthetic biology", "Treating DNA like code: engineers redesign microbes or cells so they make a useful product - a fertiliser, a protein, an enzyme or a material."], "soil_sensing": ["Soil and plant sensing", "Probes measure moisture, salinity and nutrients (or a plant's own water stress). Software turns readings into 'irrigate now' or 'apply X kg' advice."], "remote_sensing": ["Remote sensing & satellites", "Satellites and drones photograph fields in many colour bands. Healthy and stressed plants reflect light differently, so AI can estimate yield, spot disease and monitor whole districts."], "hyperspectral": ["Hyperspectral imaging", "Instead of 3 colours (RGB), sensors capture hundreds of narrow bands. Each material has a spectral 'fingerprint', so crop stress, nutrients and soil traits become visible from space."], "drone_spray": ["Spraying drones", "A drone carries a tank and nozzles and follows a GPS route. It covers fields faster than manual spraying with less water and chemical and keeps people away from exposure."], "see_spray": ["See-and-spray", "Cameras on the sprayer tell crop from weed in real time and open only the nozzle over the weed. Chemical use can fall by large margins."], "autonomy_kit": ["Autonomy kits & robot fleets", "GPS plus sensors and software drive a tractor or small robot without a driver. Retrofit kits upgrade existing tractors; fleets of small robots replace one large machine."], "pollination": ["Robotic pollination", "Machines blow pollen at flowers at exactly the right moment, supplementing or replacing bees where pollinators are scarce."], "precision_ferm": ["Precision fermentation", "Microbes in tanks are programmed to produce one specific molecule (e.g. a milk protein or a food protein), like brewing but for ingredients."], "insect_protein": ["Insects for waste-to-feed", "Black soldier fly larvae eat organic waste and grow fast; the larvae are turned into protein and oil for animal feed and their waste into fertiliser."], "biochar_cdr": ["Biochar & carbon removal", "Heating crop waste without oxygen makes stable carbon (biochar) or oil that stays underground for centuries - turning residue into carbon credits."], "carbon_credit": ["Agricultural carbon credits", "Farmers change practices (cover crops, biochar, rice management). Satellites and sampling verify the carbon stored; buyers purchase the credits and farmers share the income."], "parametric_ins": ["Parametric crop insurance", "Pays out automatically when a trigger (rainfall, temperature, satellite vegetation index) crosses a threshold. No field inspection; payouts are fast."], "farm_fintech": ["Farm data to finance", "Satellite, weather and transaction data become a credit score for farmers who have no bank history, so lenders can underwrite small loans."], "gene_edit": ["Gene editing in crops", "Tools like CRISPR make precise edits to a plant's own genes (disease resistance, non-browning, drought tolerance) without necessarily adding foreign DNA."], "biologicals": ["Biocontrols & biopesticides", "Natural peptides, proteins or microbes that kill pests and diseases with fewer residues and less harm to bees and soil."], "microbiome": ["Soil microbiome", "DNA sequencing reads which microbes live in soil. Their pattern predicts soil health and guides inputs; some microbes can also store carbon."], "vertical_farm": ["Controlled-environment farming", "Crops grow in greenhouses or stacked trays with LED light, nutrient solution and climate control: less land and water, but high energy and capital cost."], "ripening_coating": ["Edible coatings for shelf life", "A thin plant-derived layer slows water loss and oxygen entry, delaying ripening and decay."], "agri_marketplace": ["Agri marketplaces", "Digital platforms connect farmers to buyers (or input suppliers to farmers), with the platform earning on margin, logistics or fees."], "iot_dairy": ["Dairy IoT", "Sensors and milk-collection data track yield, quality and animal health, helping cooperatives pay fairly and farmers act earlier."], "solar_cold": ["Solar cold chain", "Solar-powered cold rooms and pumps let farmers store produce near the farm without grid power, cutting post-harvest losses."], "ai_grading": ["AI quality grading", "A phone photo is analysed by computer vision to grade produce by size, colour and defects - an objective price basis."], "waste_materials": ["Agri waste to materials", "Leaves, flowers, husks and stalks are processed into fibres, leather alternatives or other materials."], "aqua_tech": ["Aquaculture technology", "Sensors, cameras and AI track water quality, feed intake and fish/shrimp health. Land-based 'recirculating' systems clean and reuse water so fish can be farmed far from the sea."], "humanoid": ["Humanoid & general-purpose robots", "Robots shaped like people so they can use tools and spaces built for humans. Large AI models let them learn tasks from demonstration instead of fixed programming."], "cultivated_meat": ["Cultivated meat", "Animal cells are grown in tanks with nutrients until they form meat tissue, without raising and slaughtering the whole animal."], "dac": ["Carbon capture & direct air capture", "Chemicals or minerals absorb CO2 from industrial exhaust or ordinary air; the CO2 is then stored underground or used in products."], "enhanced_weathering": ["Enhanced rock weathering", "Crushed basalt spread on farmland reacts with rain and CO2, converting it into stable carbonates and improving soil pH - a farm-based carbon-removal method."], "mycelium": ["Mycelium & bio-based materials", "Fungal roots (mycelium) or seaweed are grown on farm waste and shaped into packaging, leather alternatives and building materials."], "construction_3d": ["3D-printed construction", "A giant robotic printer lays down layers of cement-like material to build walls with less labour and waste."], "hardware": ["Deep hardware", "Specialised physical systems - sensors, optics, rockets, drones - built with custom engineering; slow to develop but hard to copy."], "space_ag": ["Space & extreme-environment farming", "Closed-loop growth modules recycle water and air and use LEDs; techniques developed for space also work in deserts and cities."]}, NEXT=[["Robots-as-a-Service for harvesting", "Farmers pay per kg/acre harvested; the company owns the robots.", "Labour shortage and capex barrier.", "Per-harvest fee or % of crop.", "Same robot, many farms; software improves.", "Partly", "Start with high-value crops and cooperative ownership; cut hardware cost."], ["Retrofit autonomy kits for tractors", "A bolt-on kit makes existing tractors autonomous.", "New autonomous tractors are unaffordable.", "Kit sale + software subscription.", "Works across OEMs.", "Yes", "Partner with Indian tractor makers; support 30-50 HP tractors."], ["Drone spraying as a service", "A pilot network sprays on demand.", "Manual spraying is slow and hazardous.", "Fee per acre.", "Pilot training + dispatch app.", "Yes (already scaling)", "Drone Didi-style women-led micro-enterprises; battery-swap hubs."], ["Laser/precision weeding service", "Custom-hire weeding without herbicide.", "Herbicide resistance and labour.", "Per-acre fee.", "Models transfer between farms.", "Partly", "Needs cheaper machines; start with vegetable growers."], ["Microbial nitrogen/biofertiliser subscription", "Microbes supply part of crop nitrogen.", "High fertiliser cost and emissions.", "Per-acre seed/soil treatment.", "Fermentation scales.", "Yes", "Price below subsidised urea; sell through FPOs and retailers."], ["Biocontrol-as-residue-free export programme", "Biological protection packages for export crops.", "MRL rejections.", "Per-acre protocol + product.", "Protocols replicate.", "Yes", "Grape, pomegranate, banana exporters first."], ["Satellite-based credit scoring for farmers", "Satellite + weather data underwrite loans.", "Smallholders have no credit history.", "Interest spread or data fee to lenders.", "Software, high margin.", "Yes", "Integrate with Account Aggregator and KCC data."], ["Embedded parametric insurance", "Insurance bundled into input purchase.", "Slow, disputed claims.", "Premium share.", "Data-driven.", "Yes", "Work with PMFBY and local retailers."], ["FPO operating system", "Back-office, procurement and finance software for FPOs.", "FPOs lack management tools.", "SaaS + transaction fee.", "Standard modules.", "Yes", "Vernacular UI; WhatsApp-first."], ["Warehouse-receipt financing", "Loans against stored crop.", "Distress sales at harvest.", "Interest + service fees.", "Network of warehouses.", "Yes (exists)", "e-NWR integration, FPO collateral."], ["Solar cold rooms near farms", "Modular, pay-per-use cold storage.", "30-40% post-harvest loss.", "Rental per kg/day.", "Modular manufacturing.", "Yes", "Pay-per-crate with FPO operators."], ["Edible coatings for shelf life", "Plant-based coatings extend life.", "Post-harvest loss.", "Per-kg treatment fee.", "Chemistry plus packhouses.", "Yes", "Mango, banana, citrus; low cost per kg."], ["Insect-based feed from organic waste", "Larvae turn waste into protein.", "Feed costs and waste disposal.", "Sell protein, oil, frass.", "Modular farms.", "Yes", "Co-locate with markets, food processors; poultry/aqua feed."], ["Crop residue to materials", "Convert paddy stubble etc. to boards, pellets.", "Stubble burning.", "Sell product + residue supply contracts.", "Plants near residue.", "Yes", "Punjab/Haryana; farmer buy-back at fixed price."], ["Biochar + carbon credits", "Farmers produce biochar, sell credits.", "Waste and low soil carbon.", "Credit sales and biochar.", "Replicable kilns.", "Yes", "Aggregate smallholders; transparent revenue share."], ["Soil microbiome testing", "DNA test gives soil health + advice.", "Blind input use.", "Per-test fee + subscription.", "Lab scaling.", "Yes", "Low-cost sampling via kiosks."], ["AI crop-disease early warning", "Alert before symptoms are visible.", "Late detection.", "Subscription / B2B.", "Software.", "Yes", "Offline-capable phone app."], ["Produce grading AI at mandis", "Photo-based grading at purchase.", "Price disputes.", "Per-transaction fee.", "Phone-based.", "Yes", "Integrate with e-NAM."], ["Pollination-as-a-service", "Supplemental pollination via robots or managed bees.", "Pollinator decline.", "Per-acre fee.", "Seasonal fleet.", "Partly", "Start with greenhouse crops (cucumber, capsicum)."], ["Protected cultivation kits for marginal farmers", "Low-cost greenhouse + buy-back.", "Climate-risk and low yield.", "Kit + inputs + offtake.", "Standardised modules.", "Yes", "Government subsidy tie-up."], ["Vineyard UV/robotic disease control", "Chemical-free mildew control.", "Fungicide residues.", "Per-hectare service.", "Robots reused across seasons.", "Partly", "Start with large grape estates and clusters."], ["Precision fermentation for ag ingredients", "Make enzymes, proteins, biostimulants.", "Dependency on imports.", "Sell ingredient.", "Fermenters scale.", "Yes", "Use local feedstock like molasses."], ["Farm-data marketplace for retailers/FPOs", "Data on crop acreage, stage, harvest.", "Price volatility and planning.", "Data subscription.", "Software.", "Yes", "Anonymised, consent-based."], ["Seed-to-shelf traceability", "QR/blockchain trace for export produce.", "Export compliance.", "Per-lot fee/SaaS.", "Standard.", "Yes", "Link with APEDA TraceNet."], ["Agri-input rural distribution franchise", "Village entrepreneurs distribute inputs and services.", "Last-mile reach.", "Margin + service fees.", "Franchise model.", "Yes", "Women-led kiosks, credit support."], ["Smart dairy herd management", "Sensors + AI for cattle health.", "Low yield, disease.", "Subscription + hardware.", "Software margin.", "Yes", "Cooperative-led; low-cost tags."], ["Shrimp/fish farm intelligence", "Water-quality IoT + finance.", "Disease and mortality.", "SaaS + finance margin.", "Modular.", "Yes", "Coastal clusters, cooperative model."], ["Space-grade controlled-environment modules", "Closed-loop growth modules for extreme settings.", "Food in deserts/high altitudes/space.", "Hardware + services.", "Modular.", "Niche", "Defence, high-altitude and research uses."], ["Carbon MRV-as-a-service", "Verify farm carbon for credit developers.", "Costly verification.", "Per-hectare MRV fee.", "Satellite + soil sampling.", "Yes", "Open-methodology compliance with Indian carbon market."], ["Hyperspectral crop intelligence", "Space-based chemistry-level crop monitoring.", "Late stress detection.", "Data subscription.", "Satellite constellation.", "Yes", "Bundle with insurers and banks."]], RADAR=[["Smallholder-sized autonomy", "Most farm robots target big farms. Almost nothing is sized for 1-2 acre Indian plots.", "A shared, solar 'village robot' on a per-acre pay-per-use basis, run by a women's SHG or FPO.", "Weeding robots, retrofit kits"], ["Residue-free export pipeline", "Many exporters rely on chemicals and face rejection; biological programmes are fragmented.", "Turnkey 'residue-free by design' programme: biologicals + monitoring + certification for grapes, pomegranate, banana.", "Biocontrols, traceability"], ["Farmer data trust", "Farm data is siloed and farmers rarely benefit from it.", "A consent-based data trust that sells aggregated data and shares revenue with farmers/FPOs.", "Remote sensing, fintech"], ["Post-harvest micro-cold chain", "Smallholders sit far from cold storage.", "Pay-per-crate solar cold pods at collection points, managed by village entrepreneurs.", "Cold chain, IoT"], ["Agri-waste exchange", "Residues are burned or dumped; buyers can't find supply.", "Marketplace matching residue to biochar, board, feed and energy users with guaranteed price.", "Waste-to-wealth"], ["Biologicals quality assurance", "Farmers distrust biological inputs due to variable quality.", "Third-party batch testing and rating 'trust label' for biologicals.", "Biotech, inputs"], ["Climate-risk pricing for FPO loans", "Banks hesitate to lend to FPOs.", "Satellite-based risk score and embedded insurance for FPO loans.", "Fintech, space"], ["Space-agri crossover products", "Space-grade closed-loop growth tech is rarely commercialised for deserts, ships, hospitals or high altitude.", "Compact closed-loop growth modules for armed forces, remote hospitals and expeditions - and a testbed for space agriculture.", "Space, controlled environment"], ["Hyper-local weather insurance for horticulture", "Orchards face frost, hail, unseasonal rain; insurance is slow.", "Parametric covers per orchard using micro-weather stations.", "Insurance, IoT"], ["Pollination gap service", "Declining pollinators reduce yields of vegetables and fruits.", "Managed bees plus robotic supplement on a per-acre contract.", "Robotics, agri services"]], HIST=[{"n": "FarmWise Labs", "c": "United States", "why": "Wound down Apr 2025; business acquired by Taylor Farms", "src": "https://agfundernews.com/salad-giant-taylor-farms-acquires-beleaguered-ai-powered-weeding-startup-farmwise", "lesson": "AI weeding robots are hard to commercialise - capex and per-acre economics."}, {"n": "Benson Hill", "c": "United States", "why": "Filed Chapter 11 in 2025", "src": "https://www.benson-hill.com", "lesson": "Crop-genetics 'ingredient' play struggled with commodity economics."}, {"n": "Bowery Farming", "c": "United States", "why": "Shut down late 2024", "src": "https://www.boweryfarming.com", "lesson": "Vertical farming at scale is energy and capex-heavy."}, {"n": "AppHarvest", "c": "United States", "why": "Bankruptcy 2023", "src": "https://www.appharvest.com", "lesson": "Big greenhouse build-out outpaced unit economics."}, {"n": "Infarm", "c": "Germany", "why": "Insolvency 2023", "src": "https://www.infarm.com", "lesson": "In-store farms were expensive to operate and scale."}, {"n": "Gro Intelligence", "c": "United States", "why": "Shut down 2024", "src": "https://gro-intelligence.com", "lesson": "Data/analytics alone did not monetise fast enough."}, {"n": "Tortuga AgTech", "c": "United States", "why": "Acquired by Oishii (2024)", "src": "https://www.oishii.com", "lesson": "Harvest robots consolidated into vertically integrated growers."}, {"n": "Sentera", "c": "United States", "why": "Acquired by Deere (reported in AgFunder, 2026)", "src": "https://agfundernews.com/the-week-in-agrifoodtech-david-raises-75m-alt-carbon-nets-12m-deere-scoops-up-sentera", "lesson": "Precision-ag imaging firms get absorbed by equipment OEMs."}, {"n": "Kalera", "c": "United States", "why": "Bankruptcy 2023", "src": "https://www.kalera.com", "lesson": "Vertical-farm roll-ups collapsed under capex and energy costs."}, {"n": "Zymergen", "c": "United States", "why": "Acquired by Ginkgo Bioworks (2022) and wound down", "src": "https://www.ginkgobioworks.com", "lesson": "Biomanufacturing platforms struggled to hit commercial milestones."}, {"n": "eFishery", "c": "Indonesia", "why": "Accounting-fraud investigation reported Dec 2024; business in turmoil", "src": "https://efishery.com", "lesson": "Hypergrowth aquaculture platforms need audited unit economics."}, {"n": "Prospera", "c": "Israel", "why": "Acquired by Valmont (2020)", "src": "https://www.valmont.com", "lesson": "Crop-monitoring AI folded into an irrigation OEM."}], META={"batch": 5, "date": "2026-11-29"};
+let DATA=[];
+const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'');
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches, FINE=matchMedia('(pointer:fine)').matches;
+const I={leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-5 6-8 10-10"/>',dna:'<path d="M7 4c0 4 10 4 10 8s-10 4-10 8"/><path d="M17 4c0 4-10 4-10 8s10 4 10 8"/>',bot:'<rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 8V4"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/>',sat:'<rect x="8.5" y="4.5" width="7" height="7" rx="1.2" transform="rotate(45 12 8)"/><path d="M4 20l5-5"/><path d="M14 17a5 5 0 0 0 5-5"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',fork:'<path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M5 3v6M9 3v6"/><path d="M16 3c-2 2-2 6 0 8v10"/>',chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',coin:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10c0-1.2 1.2-1.8 2.5-1.8s2.5.6 2.5 1.7-1.2 1.5-2.5 1.9-2.5.7-2.5 1.9 1.2 1.7 2.5 1.7 2.5-.6 2.5-1.7"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',fish:'<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2z"/><circle cx="8" cy="11.5" r=".8"/>',loop:'<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',truck:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',grape:'<circle cx="9" cy="10" r="2.5"/><circle cx="15" cy="10" r="2.5"/><circle cx="12" cy="15" r="2.5"/><path d="M12 7V3"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.500-7 10-7 10z"/>',build:'<path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M10 20v-6h4v6"/>',grid:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+const CATS=[['Agriculture',['Agriculture'],[],'leaf'],['Biotech',['Biotech'],['Biotech','SyntheticBio'],'dna'],['Robotics',['Robotics'],['Robotics'],'bot'],['SpaceTech',['SpaceTech'],['SpaceTech','Space'],'sat'],['ClimateTech',['Climate Tech'],['ClimateTech','Climate Tech'],'cloud'],['FoodTech',['Food & FoodTech'],['FoodTech'],'fork'],['DeepTech',['DeepTech'],['DeepTech'],'chip'],['FinTech',['Fintech'],['Fintech'],'coin'],['AI',[],['AI'],'spark'],['Aquaculture',[],['Aquaculture'],'fish'],['Waste to Wealth',[],['Waste to Wealth','Waste Reduction'],'loop'],['Supply Chain',[],['Supply Chain'],'truck'],['Horticulture',[],['Horticulture','Viticulture'],'grape'],['DefenceTech',[],['DefenceTech'],'shield'],['HealthTech',[],['HealthTech'],'heart'],['ConstructionTech',[],['ConstructionTech'],'build'],['Other',['Other'],[],'grid']];
+const inCat=(s,c)=>c[1].includes(s.cat)||s.tags.some(t=>c[2].some(k=>norm(k)===norm(t)));
+const LENS={usp:['USP','usp'],money:['How it earns','money'],india:['India fit','indfit']};
+const SORT={score:'Top relevance',new:'Recently added',name:'A to Z'};
+const ST={reg:['all','india','world'],stage:['all','Established','Growing','Early-stage','Experimental']};
+const state={cat:'all',q:'',region:'all',stage:'all',sort:'score',lens:'usp',crazy:false,tab:0,spot:0,last:'explore'};
+
+
+/* ---------- illustrations (original drawings of each technology) ---------- */
+const pl=(x,y)=>`<path class="s" d="M${x} ${y}v-13M${x} ${y-7}l-6-6M${x} ${y-7}l6-6"/>`;
+const SC={
+ field:()=>`<path class="s" d="M0 116H320"/>${[26,70,114,206,250,294].map(x=>pl(x,116)).join('')}<g class="mov"><rect class="fs" x="130" y="64" width="70" height="32" rx="9"/><rect class="s" x="130" y="64" width="70" height="32" rx="9"/><circle class="s" cx="146" cy="104" r="9"/><circle class="s" cx="184" cy="104" r="9"/><path class="s dsh" d="M165 96V116"/><circle class="sn a pls" cx="165" cy="116" r="4"/></g>`,
+ harvest:()=>`<path class="s" d="M0 128H320"/><circle class="fs" cx="110" cy="58" r="42"/><circle class="s" cx="110" cy="58" r="42"/><path class="s" d="M110 100V128"/><circle class="sn a flt" cx="92" cy="52" r="7"/><circle class="sn a flt" style="animation-delay:.6s" cx="124" cy="66" r="7"/><circle class="sn a flt" style="animation-delay:1.2s" cx="108" cy="36" r="7"/><g class="a flt"><path class="s" d="M296 128V100L250 72L206 78"/><circle class="f" cx="296" cy="100" r="5"/><circle class="f" cx="250" cy="72" r="5"/><path class="s" d="M206 78l-10-7M206 78l-10 9"/></g>`,
+ drone:()=>`<path class="s" d="M0 118H320"/>${[40,90,230,280].map(x=>pl(x,118)).join('')}<g class="a flt"><rect class="fs" x="135" y="36" width="50" height="16" rx="7"/><rect class="s" x="135" y="36" width="50" height="16" rx="7"/><path class="s" d="M137 42L106 34M183 42L214 34"/><ellipse class="f a pls" cx="104" cy="31" rx="22" ry="3"/><ellipse class="f a pls" cx="216" cy="31" rx="22" ry="3"/></g><path class="s dsh" d="M148 58V112M160 58V112M172 58V112"/>`,
+ sat:()=>`<circle class="fs" cx="160" cy="250" r="150"/><circle class="s" cx="160" cy="250" r="150"/><path class="s" d="M60 112Q160 92 260 112M40 128Q160 106 280 128" opacity=".6"/><g class="a flt"><rect class="fs" x="224" y="26" width="18" height="18" rx="3"/><rect class="s" x="224" y="26" width="18" height="18" rx="3"/><rect class="s" x="196" y="30" width="22" height="10"/><rect class="s" x="248" y="30" width="22" height="10"/></g><path class="s dsh" d="M233 48L150 100M233 48L215 104"/>`,
+ soil:()=>`<rect class="fs" x="0" y="82" width="320" height="58"/><path class="s" d="M0 82H320M0 106H320"/><path class="s" d="M160 36V112"/><rect class="f" x="151" y="28" width="18" height="12" rx="3"/><path class="s a pls" d="M146 20a20 20 0 0 1 28 0"/><path class="s a pls" style="animation-delay:.5s" d="M138 12a32 32 0 0 1 44 0"/>${[50,90,230,270,120,200].map((x,i)=>`<circle class="f" cx="${x}" cy="${94+(i%3)*14}" r="3"/>`).join('')}`,
+ micro:()=>`<path class="s" d="M160 14V72M160 72c-18 14-28 28-40 52M160 72c0 22 8 36 24 52M160 72c22 10 40 24 56 44"/><path class="fs" d="M160 40c-18-2-28-12-30-24 14 0 28 6 30 24zM160 50c18-2 28-12 30-24-14 0-28 6-30 24z"/>${[[120,124],[184,124],[216,116],[140,100],[200,92]].map(([x,y],i)=>`<circle class="sn a pls" style="animation-delay:${i*.35}s" cx="${x}" cy="${y}" r="6"/>`).join('')}`,
+ dna:()=>`<path class="s dsh" d="M20 70Q55 18 90 70T160 70T230 70T300 70"/><path class="s" d="M20 70Q55 122 90 70T160 70T230 70T300 70"/><path class="s" d="M55 44V96M125 44V96M195 44V96M265 44V96" opacity=".7"/>`,
+ insect:()=>`<path class="fs" d="M60 124c40-34 160-34 200 0z"/>${[0,1,2,3,4,5].map(i=>`<circle class="fs a flt" style="animation-delay:${i*.15}s" cx="${100+i*26}" cy="92" r="${15-i*.6}"/><circle class="s a flt" style="animation-delay:${i*.15}s" cx="${100+i*26}" cy="92" r="${15-i*.6}"/>`).join('')}<circle class="f" cx="92" cy="88" r="2.5"/>`,
+ carbon:()=>`<path class="s" d="M60 62h58a17 17 0 0 0 0-34 25 25 0 0 0-48 6 15 15 0 0 0-10 28z"/><path class="s dsh" d="M96 72V108M90 100l6 10 6-10"/><rect class="fs" x="30" y="112" width="260" height="20" rx="7"/>${[150,170,190].map((x,i)=>`<circle class="sn a fal" style="animation-delay:${i*.5}s" cx="${x-30}" cy="66" r="3"/>`).join('')}<path class="fs" d="M230 62c0-22 16-36 44-38 0 26-16 40-42 40z"/><path class="s" d="M230 64c12-16 22-24 36-32"/>`,
+ vertical:()=>`<path class="s" d="M56 30V126M264 30V126M56 40H264M56 78H264M56 116H264"/>${[40,78,116].map((y,r)=>`<path class="sl blk" style="animation-delay:${r*.4}s" d="M76 ${y-30}H244"/>`+[88,128,168,208,238].map(x=>pl(x,y)).join('')).join('')}`,
+ ferment:()=>`<rect class="s" x="112" y="26" width="96" height="94" rx="16"/><path class="fs" d="M112 66h96v38a16 16 0 0 1-16 16h-64a16 16 0 0 1-16-16z"/><path class="s" d="M208 48h40v66"/>${[134,160,184,146,172].map((x,i)=>`<circle class="s a bub" style="animation-delay:${i*.6}s" cx="${x}" cy="108" r="${4+i%3}"/>`).join('')}`,
+ market:()=>`<path class="s" d="M0 122H320"/><g class="mov"><rect class="fs" x="70" y="62" width="76" height="44" rx="5"/><rect class="s" x="70" y="62" width="76" height="44" rx="5"/><path class="s" d="M146 76h26l16 16v14h-42z"/><circle class="s" cx="92" cy="110" r="9"/><circle class="s" cx="168" cy="110" r="9"/></g><rect class="fs" x="250" y="96" width="26" height="26" rx="3"/><rect class="s" x="250" y="96" width="26" height="26" rx="3"/><rect class="s" x="262" y="70" width="26" height="26" rx="3"/>`,
+ fin:()=>`<path class="s dsh" d="M30 112L90 86L140 98L200 54L280 26"/><path class="s" d="M262 24h20v20"/><g class="a flt"><circle class="fs" cx="240" cy="96" r="20"/><circle class="s" cx="240" cy="96" r="20"/><circle class="s" cx="240" cy="96" r="12"/></g><rect class="fs" x="50" y="116" width="24" height="10" rx="3"/><rect class="s" x="50" y="106" width="24" height="10" rx="3"/>`,
+ cow:()=>`<path class="s" d="M0 126H320"/><rect class="fs" x="92" y="54" width="112" height="48" rx="22"/><rect class="s" x="92" y="54" width="112" height="48" rx="22"/><rect class="s" x="196" y="46" width="40" height="32" rx="13"/><path class="s" d="M206 46l-6-12M226 46l6-12M112 102v24M138 102v24M170 102v24M192 102v24"/><circle class="fs" cx="126" cy="74" r="11"/><path class="sl" d="M198 66h34"/><path class="s a pls" d="M244 40a16 16 0 0 1 16 16"/><path class="s a pls" style="animation-delay:.5s" d="M244 26a30 30 0 0 1 30 30"/>`,
+ fish:()=>`<path class="s" d="M0 38q20-10 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0"/><g class="swm"><path class="fs" d="M60 90c14-18 40-18 54-4l16-10v30l-16-10c-14 14-40 14-54-6z"/><path class="s" d="M60 90c14-18 40-18 54-4l16-10v30l-16-10c-14 14-40 14-54-6z"/><circle class="f" cx="76" cy="86" r="2.5"/></g><g class="swm" style="animation-duration:9s;animation-delay:-3s"><path class="s" d="M30 116c10-12 28-12 38-2l11-7v21l-11-7c-10 10-28 10-38-3z"/></g>${[90,200,250].map((x,i)=>`<circle class="s a bub" style="animation-delay:${i*.8}s" cx="${x}" cy="120" r="4"/>`).join('')}`,
+ solar:()=>`<circle class="sn a pls" cx="262" cy="34" r="16"/><path class="s dsh" d="M262 6V0M290 34h10M284 14l6-6"/><path class="fs" d="M64 60l62-10 12 38-62 10z"/><path class="s" d="M64 60l62-10 12 38-62 10zM86 56l12 38M108 53l12 38M70 76l62-10"/><path class="s" d="M100 98v26M72 126h56"/><rect class="s" x="176" y="70" width="84" height="54" rx="9"/><path class="s a pls" d="M218 80v34M201 97h34M206 85l24 24M230 85l-24 24"/>`,
+ human:()=>`<path class="s" d="M0 130H320"/><g class="a flt"><rect class="s" x="140" y="16" width="40" height="30" rx="11"/><circle class="f" cx="152" cy="31" r="3"/><circle class="f" cx="168" cy="31" r="3"/><rect class="fs" x="128" y="52" width="64" height="52" rx="15"/><rect class="s" x="128" y="52" width="64" height="52" rx="15"/><path class="s" d="M128 64l-26 28M192 64l26 28M148 104v26M172 104v26"/></g>`,
+ scan:()=>`<circle class="fs" cx="160" cy="76" r="34"/><circle class="s" cx="160" cy="76" r="34"/><path class="s" d="M160 42c0-8 4-14 12-16"/><path class="s" d="M100 36V22h14M220 36V22h-14M100 116v14h14M220 116v14h-14"/><path class="sl scn" d="M108 38H212"/>`,
+ dome:()=>`<circle class="f blk" cx="40" cy="26" r="2"/><circle class="f blk" style="animation-delay:.7s" cx="280" cy="40" r="2"/><circle class="f blk" style="animation-delay:1.3s" cx="230" cy="20" r="2"/><path class="fs" d="M0 132Q160 84 320 132z"/><path class="s" d="M104 120a56 56 0 0 1 112 0z"/>${[130,160,190].map((x,i)=>pl(x,120)).join('')}<circle class="sn a pls" cx="262" cy="72" r="9"/>`,
+ loop:()=>`<g class="a spn"><path class="s" d="M106 68a54 54 0 0 1 96-26M214 72a54 54 0 0 1-96 26"/><path class="s" d="M204 26v18h-18M116 114V96h18"/></g><path class="fs" d="M150 62c0-14 10-22 26-24 0 16-10 24-24 24z"/>`,
+ build:()=>`<path class="s" d="M60 124h200"/><path class="fs" d="M90 124V84h140v40z"/><path class="s" d="M90 124V84h140v40M90 84l70-38 70 38"/><g class="mov"><path class="s" d="M60 36h50"/><rect class="f" x="98" y="36" width="12" height="14" rx="2"/></g>`,
+ rocket:()=>`<circle class="f blk" cx="50" cy="40" r="2"/><circle class="f blk" style="animation-delay:.8s" cx="270" cy="30" r="2"/><circle class="f blk" style="animation-delay:1.4s" cx="240" cy="100" r="2"/><g class="a flt"><path class="fs" d="M160 12c22 20 26 48 20 74h-40c-6-26-2-54 20-74z"/><path class="s" d="M160 12c22 20 26 48 20 74h-40c-6-26-2-54 20-74z"/><circle class="s" cx="160" cy="46" r="9"/><path class="s" d="M140 86l-18 20 20-6M180 86l18 20-20-6"/><path class="sn a pls" d="M152 94q8 28 16 0z"/></g>`,
+ chip:()=>`<rect class="fs" x="116" y="32" width="88" height="76" rx="11"/><rect class="s" x="116" y="32" width="88" height="76" rx="11"/><path class="s" d="M136 20v12M160 20v12M184 20v12M136 108v12M160 108v12M184 108v12M104 52h12M104 70h12M104 88h12M204 52h12M204 70h12M204 88h12"/><circle class="sn a pls" cx="160" cy="70" r="12"/>`,
+ ecg:()=>`<path class="s dsh" d="M16 84H98L116 52L140 112L160 64L176 84H304"/><path class="fs a pls" d="M160 52c-8-10-24-6-24 8 0 12 24 24 24 24s24-12 24-24c0-14-16-18-24-8z" transform="translate(0 -22) scale(.8)" style="transform-origin:160px 50px"/>`,
+ shield:()=>`<g class="a pls"><path class="fs" d="M160 14l56 20v38c0 32-24 52-56 62-32-10-56-30-56-62V34z"/><path class="s" d="M160 14l56 20v38c0 32-24 52-56 62-32-10-56-30-56-62V34z"/></g><path class="s" d="M138 76l16 16 30-34"/>`,
+ leaf:()=>`<path class="s" d="M160 124V68"/><path class="fs a pls" d="M160 84c-26-2-40-16-42-34 20 0 40 10 42 34zM160 72c26-2 40-16 42-34-20 0-40 10-42 34z"/><path class="s" d="M0 124H320"/>`
+};
+const TKMAP={laser_weeding:'field',see_spray:'field',autonomy_kit:'field',harvest_robot:'harvest',pollination:'harvest',drone_spray:'drone',remote_sensing:'sat',hyperspectral:'sat',soil_sensing:'soil',microbial_n:'micro',microbiome:'micro',biologicals:'micro',gene_edit:'dna',synbio:'dna',insect_protein:'insect',biochar_cdr:'carbon',carbon_credit:'carbon',enhanced_weathering:'carbon',dac:'carbon',vertical_farm:'vertical',precision_ferm:'ferment',mycelium:'ferment',cultivated_meat:'ferment',agri_marketplace:'market',farm_fintech:'fin',parametric_ins:'fin',iot_dairy:'cow',aqua_tech:'fish',solar_cold:'solar',humanoid:'human',ai_grading:'scan',ripening_coating:'scan',space_ag:'dome',waste_materials:'loop',construction_3d:'build'};
+function sceneKey(s){const t=s.tags.map(norm);
+  if(t.includes('aquaculture'))return'fish';if(t.includes('livestock')||t.includes('dairy'))return'cow';if(t.includes('healthtech'))return'ecg';if(t.includes('defencetech'))return'shield';if(t.includes('constructiontech'))return'build';
+  if(TKMAP[s.tk])return TKMAP[s.tk];if(s.cat==='SpaceTech')return'rocket';if(s.cat==='Robotics')return'human';if(s.cat==='Other'||s.cat==='DeepTech')return'chip';return'leaf'}
+const HUES=[150,165,180,200,220,245,38,18];
+const hueOf=s=>{let h=0;for(const c of s.n)h=(h*31+c.charCodeAt(0))>>>0;return HUES[h%HUES.length]};
+function art(s,big){if(!s.img)return'';return `<div class="art${big?' big':''}" style="--h:150"><img src="${esc(s.img)}" alt="${esc(s.n)}" loading="lazy" referrerpolicy="no-referrer"></div>`}
+
+/* ---------- small helpers ---------- */
+function ringSVG(score,size,sw){const r=(size-sw)/2,c=2*Math.PI*r;return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle class="t" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${sw}"/><circle class="v" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${sw}" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-to="${c*(1-score/100)}"/></svg><b data-count="${score}" style="font-size:${Math.round(size*.34)}px">0</b></div>`}
+function countUp(el,to,dur){dur=dur||1300;if(RM){el.textContent=to;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f)})(t0)}
+function activate(root){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    root.querySelectorAll('.ring .v').forEach(v=>v.style.strokeDashoffset=v.dataset.to);
+    root.querySelectorAll('[data-count]').forEach(b=>countUp(b,+b.dataset.count));
+  }));
+  const els=[...root.querySelectorAll('.rv')].filter(e=>e.getBoundingClientRect().top>innerHeight*.92);
+  if(!els.length||RM||!('IntersectionObserver' in window))return;
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.remove('pre');io.unobserve(en.target)}}),{threshold:.12});
+  els.forEach(e=>{e.classList.add('pre');io.observe(e)});
+}
+function tilt(root){
+  if(!FINE||RM)return;
+  root.querySelectorAll('.card').forEach(c=>{
+    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');c.style.setProperty('--ry',(x-.5)*7+'deg');c.style.setProperty('--rx',(.5-y)*7+'deg')});
+    c.addEventListener('pointerleave',()=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
+  });
+}
+const matches=s=>{if(state.cat!=='all'){const c=CATS.find(x=>slug(x[0])===state.cat);if(c&&!inCat(s,c))return false}
+  if(state.crazy&&!s.crazy)return false;if(state.region==='india'&&!s.ind)return false;if(state.region==='world'&&s.ind)return false;
+  if(state.stage!=='all'&&s.stage!==state.stage)return false;
+  if(state.q){const h=[s.n,s.fo,s.c,s.tech,s.cat,s.sub,s.w,s.usp,s.tags.join(' ')].join(' ').toLowerCase();if(!state.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}return true};
+const sorted=l=>l.slice().sort((a,b)=>state.sort==='name'?a.n.localeCompare(b.n):state.sort==='new'?(b.disc.localeCompare(a.disc)||b.score-a.score):b.score-a.score);
+const cardLine=s=>{const k=LENS[state.lens][1];return s[k]||s.usp||s.w};
+function card(s,i){return `<a class="card" href="#s-${s.id}" style="--i:${i}">
+  <div class="hd"><div style="min-width:0"><div class="nm">${esc(s.n)}</div><div class="mt">${esc(s.c)} &middot; ${esc(s.sub)}</div></div>${ringSVG(s.score,46,4)}</div>
+  <p class="tx" key="${state.lens}">${esc(cardLine(s))}</p>
+  <div class="ft"><div class="tags"><span class="pillst st-${s.stage}">${s.stage}</span>${s.stat!=='Operating'?'<span class="pillst warn">Unverified</span>':''}</div></div></a>`}
+
+/* ---------- nav ---------- */
+function setNav(r){const items=[['home','Home'],['explore','Explore'],['learn','Learn'],['ideas','Ideas'],['closed','Closed']];
+  $('#nav').innerHTML=items.map(([h,t])=>`<a href="#${h}" class="${r===h?'on':''}">${t}</a>`).join('')}
+
+/* ---------- views ---------- */
+const V={};
+V.home=()=>{
+  const names=DATA.slice().sort(()=>Math.random()-.5).map(s=>s.n);const half=Math.ceil(names.length/2);
+  const row=a=>{const h=a.map(n=>{const s=DATA.find(x=>x.n===n);return `<a class="pill" href="#s-${s.id}">${esc(n)}</a>`}).join('');return h+h};
+  const nc=new Set(DATA.map(s=>s.c)).size,ni=DATA.filter(s=>s.ind).length;
+  const fresh=DATA.slice().sort((a,b)=>b.disc.localeCompare(a.disc)||b.score-a.score).slice(0,8);
+  return `<div class="enter">
+  <section class="hero" style="--s:0"><div class="in">
+    <h1>${['Startups','that','feel','impossible.'].map((w,i)=>`<span style="--w:${i}">${i===3?'<em>'+w+'</em>':w}</span>`).join(' ')}</h1>
+    <p class="lead">Farms, labs and rockets. Ranked, explained in plain words and built to browse.</p>
+    <div class="cta"><a class="btn p" href="#explore">Start exploring</a><button class="btn g" data-act="surprise">Surprise me</button></div>
+    <div class="stats"><div class="stat"><b data-count="${DATA.length}">0</b><span>startups</span></div><div class="stat"><b data-count="${nc}">0</b><span>countries</span></div><div class="stat"><b data-count="${ni}">0</b><span>from India</span></div></div>
+  </div></section>
+  <div class="marq" style="--s:1"><div class="track">${row(names.slice(0,half))}</div><div class="track r">${row(names.slice(half))}</div></div>
+  <section class="sec rv" style="--s:2"><div class="sechead"><div><h2>Sounds impossible. Is real.</h2></div></div><div class="spot" id="spot"></div></section>
+  <section class="sec rv"><div class="sechead"><h2>Pick a world</h2><a class="link" href="#explore">All startups <span>&rarr;</span></a></div>
+    <div class="cats">${CATS.slice(0,10).map(c=>`<a class="cat" href="#cat-${slug(c[0])}"><div>${ico(c[3])}</div><div><b>${c[0]}</b><small>${DATA.filter(s=>inCat(s,c)).length} startups</small></div></a>`).join('')}</div></section>
+  <section class="sec rv"><div class="sechead"><h2>Just added</h2><a class="link" href="#explore" data-act="sortnew">See newest <span>&rarr;</span></a></div>
+    <div class="grid">${fresh.map((s,i)=>card(s,i)).join('')}</div></section>
+  <section class="sec rv"><div class="spot" style="grid-template-columns:1fr;text-align:left"><div><div class="tag">Ideas</div><h3>What could be the next big business?</h3><p>30 business models and 10 market gaps, with notes on how they could work in India.</p><div class="cta" style="margin-top:22px;animation:none"><a class="btn p" href="#ideas">See the ideas</a></div></div></div></section>
+  <p class="foot">Scores measure relevance to agriculture and related fields, not investment potential. Entries marked Unverified are real companies whose current status was not re-checked in November 2026.</p>
+  </div>`};
+V.explore=()=>{
+  const chips=[['all','All'],['crazy','Crazy ideas']].concat(CATS.map(c=>[slug(c[0]),c[0]]));
+  const seg=(id,n,list,cur,lab)=>`<div class="seg" data-seg="${id}" style="--n:${n};--i:${list.indexOf(cur)}"><span class="th"></span>${list.map(v=>`<button data-act="seg" data-k="${id}" data-v="${v}" class="${v===cur?'on':''}">${(lab&&lab[v])||({all:'All',india:'India',world:'World'}[v])||v}</button>`).join('')}</div>`;
+  return `<div class="enter"><div style="--s:0;margin-top:14px"><h1 style="font-size:clamp(34px,5vw,56px)">Explore</h1></div>
+  <div class="chips" style="--s:1" id="chips">${chips.map(([k,t])=>`<button class="chip ${((k==='all'&&state.cat==='all'&&!state.crazy)||(k==='crazy'&&state.crazy)||k===state.cat)?'on':''}" data-act="chip" data-v="${k}">${t}</button>`).join('')}</div>
+  <div class="bar" style="--s:2">
+    ${seg('region',3,ST.reg,state.region)}
+    ${seg('lens',3,['usp','money','india'],state.lens,{usp:'USP',money:'How it earns',india:'India fit'})}
+    <select id="stage" aria-label="Stage">${ST.stage.map(v=>`<option value="${v}" ${v===state.stage?'selected':''}>${v==='all'?'Any stage':v}</option>`).join('')}</select>
+    <select id="sort" aria-label="Sort">${Object.entries(SORT).map(([k,t])=>`<option value="${k}" ${k===state.sort?'selected':''}>${t}</option>`).join('')}</select>
+    <div class="count"><b id="cnt">0</b> startups</div></div>
+  <div class="grid" id="grid" style="--s:3"></div></div>`};
+V.profile=id=>{
+  const s=DATA.find(x=>x.id==id);if(!s)return `<div class="empty">That startup was not found. <a class="link" href="#explore">Back to explore</a></div>`;
+  const g=GLOSS[s.tk];
+  return `<div class="enter"><a class="back" style="--s:0" href="#${state.last==='home'?'home':'explore'}" data-act="back">&larr; Back</a>
+  <div class="ph" style="--s:1"><div style="min-width:0"><h1>${esc(s.n)}</h1><div class="mt">${esc(s.c)} &middot; ${esc(s.sub)}</div>
+    <div class="tags" style="margin-top:14px"><span class="pillst st-${s.stage}">${s.stage}</span>${s.ind?'<span class="pillst" style="background:var(--accent-soft);color:var(--accent-ink)">India</span>':''}${s.stat!=='Operating'?'<span class="pillst warn">Status unverified</span>':''}</div></div>${ringSVG(s.score,104,8)}</div>
+    <div class="callout hi" style="--s:2"><small>USP</small><p>${esc(s.usp)}</p><i class="ul"></i></div>
+  <div class="callout" style="--s:3"><small>Major differentiator</small><p>${esc(s.diff)}</p></div>
+  <div class="trio" style="--s:4"><div class="mini"><small>What it does</small><p>${esc(s.w)}</p></div><div class="mini"><small>How it earns</small><p>${esc(s.money||s.bm||'Not available')}</p></div><div class="mini"><small>Can it work in India?</small><p>${esc(s.indfit||'Not assessed')}</p></div></div>
+  ${g?`<div class="tech" style="animation:up .7s .5s both"><div class="orb"></div><div><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></div></div>`:''}
+  <div class="facts" style="--s:6"><div><small>Founders</small><span>${esc(s.fo||'Not verified')}</span></div><div><small>Founded</small><span>${esc(s.f||'Not verified')}</span></div><div><small>Funding</small><span>${esc(s.fund||'Not verified')}</span></div><div><small>Business model</small><span>${esc(s.bm||'n/a')}</span></div></div>
+  <div class="links" style="--s:7">${s.web?`<a class="btn p" href="${esc(s.web)}" target="_blank" rel="noopener">Visit website</a>`:''}${s.src?`<a class="btn g" href="${esc(s.src)}" target="_blank" rel="noopener">Read more</a>`:''}<a class="btn g" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(s.n+' startup')}" target="_blank" rel="noopener">Photos</a></div>
+  ${s.img?`<figure class="shot" style="--s:8"><img src="${esc(s.img)}" alt="${esc(s.n)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(s.cap||s.n)}${(s.imgsrc||s.src)?` &middot; <a href="${esc(s.imgsrc||s.src)}" target="_blank" rel="noopener">Source article &rarr;</a>`:''}</figcaption></figure>`:''}
+  <p class="note" style="--s:8">${esc(s.st)}. ${s.ver==='V1'?'Checked against a 2025-26 source.':'Real company with an official site. Current status not re-checked in November 2026.'}</p></div>`};
+V.learn=()=>`<div class="enter"><div style="--s:0;margin-top:14px"><h1 style="font-size:clamp(34px,5vw,56px)">Learn the tech</h1><p class="sub" style="color:var(--mute);margin-top:8px">The ideas behind the startups, in plain words.</p></div>
+  <div class="learn" style="margin-top:28px">${Object.entries(GLOSS).map(([k,v],i)=>{const m=DATA.filter(s=>s.tk===k).slice(0,3);return `<div class="lc" style="--i:${i}"><h3>${esc(v[0])}</h3><p>${esc(v[1])}</p><div class="tags">${m.map(s=>`<a class="mini-pill" href="#s-${s.id}">${esc(s.n)}</a>`).join('')}</div></div>`}).join('')}</div></div>`;
+V.ideas=()=>`<div class="enter"><div style="--s:0;margin-top:14px"><h1 style="font-size:clamp(34px,5vw,56px)">Ideas</h1></div>
+  <div class="tabs" style="--s:1;--i:${state.tab}" id="tabs"><span class="th"></span><button data-act="tab" data-v="0" class="${state.tab===0?'on':''}">30 business models</button><button data-act="tab" data-v="1" class="${state.tab===1?'on':''}">Market gaps</button></div>
+  <div id="ideabody"></div></div>`;
+function ideaBody(){
+  if(state.tab===0)return `<div class="acc">${NEXT.map((n,i)=>`<div class="ac" style="--i:${i}"><button data-act="acc" aria-expanded="false"><span class="n">${i+1}</span><span class="h"><b>${esc(n[0])}</b><span>${esc(n[1])}</span></span><i class="pl"></i></button>
+    <div class="bd"><div><div class="rows"><div><small>Problem</small><p>${esc(n[2])}</p></div><div><small>Makes money</small><p>${esc(n[3])}</p></div><div><small>Scales because</small><p>${esc(n[4])}</p></div><div><small>Works in India?</small><p>${esc(n[5])}</p></div><div><small>Adapt for India</small><p>${esc(n[6])}</p></div></div></div></div></div>`).join('')}</div>`;
+  return `<div class="learn">${RADAR.map((r,i)=>`<div class="lc" style="--i:${i}"><h3>${esc(r[0])}</h3><p style="color:var(--ink)">${esc(r[2])}</p><p style="margin-top:10px">${esc(r[1])}</p><div class="tags"><span class="mini-pill">${esc(r[3])}</span></div></div>`).join('')}</div>`}
+V.closed=()=>`<div class="enter"><div style="--s:0;margin-top:14px"><h1 style="font-size:clamp(34px,5vw,56px)">Closed or acquired</h1><p class="sub" style="color:var(--mute);margin-top:8px">Kept apart from the active list. Each one has a lesson.</p></div>
+  <div class="hist" style="margin-top:28px">${HIST.map((h,i)=>`<div class="hc" style="--i:${i}"><div><h3>${esc(h.n)}</h3><small>${esc(h.c)}</small><p style="margin-top:6px">${esc(h.why)}</p></div><div><p>${esc(h.lesson)}</p><a class="link" style="margin-top:8px" href="${esc(h.src)}" target="_blank" rel="noopener">Source <span>&rarr;</span></a></div></div>`).join('')}</div></div>`;
+
+/* ---------- explore grid ---------- */
+function renderGrid(){
+  const g=$('#grid');if(!g)return;const l=sorted(DATA.filter(matches));
+  g.innerHTML=l.length?l.map((s,i)=>card(s,i)).join(''):`<div class="empty" style="grid-column:1/-1">No startups match these filters.<br><button class="btn g clr" data-act="clear">Clear all filters</button></div>`;
+  const c=$('#cnt'),from=+c.dataset.v||0;c.dataset.v=l.length;
+  if(RM){c.textContent=l.length}else{const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/500);c.textContent=Math.round(from+(l.length-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+  activate(g);tilt(g);
+}
+function syncControls(){
+  document.querySelectorAll('.seg').forEach(sg=>{const k=sg.dataset.seg,list=k==='region'?ST.reg:['usp','money','india'];sg.style.setProperty('--i',list.indexOf(state[k]));sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===state[k]))});
+  document.querySelectorAll('#chips .chip').forEach(c=>{const v=c.dataset.v;c.classList.toggle('on',(v==='all'&&state.cat==='all'&&!state.crazy)||(v==='crazy'&&state.crazy)||(v===state.cat))});
+}
+
+/* ---------- spotlight ---------- */
+let spotTimer=null;
+function spotlight(){
+  const box=$('#spot');if(!box)return;const list=DATA.filter(s=>s.crazy).sort((a,b)=>b.score-a.score).slice(0,8);if(!list.length)return;
+  function show(i){state.spot=i;const s=list[i];
+    box.innerHTML=`<div class="body"><div class="tag">Crazy innovation &middot; ${esc(s.c)}</div><h3>${esc(s.n)}</h3><p>${esc(s.usp)}</p>
+      <div class="cta" style="margin-top:22px;animation:none"><a class="btn p" href="#s-${s.id}">See the profile</a></div>
+      <div class="dots">${list.map((_,j)=>`<button aria-label="Show ${j+1}" data-act="spot" data-v="${j}" class="${j===i?'on':''}"></button>`).join('')}</div></div>
+      <div class="ringbox">${ringSVG(s.score,168,12)}</div>`;
+    activate(box);clearTimeout(spotTimer);if(!RM)spotTimer=setTimeout(()=>{if(!$('#spot'))return;show((i+1)%list.length)},6000)}
+  box.onmouseenter=()=>clearTimeout(spotTimer);box.onmouseleave=()=>{if(!RM){clearTimeout(spotTimer);spotTimer=setTimeout(()=>show((state.spot+1)%list.length),3000)}};
+  window.__spotShow=show;show(0);
+}
+
+/* ---------- hero network ---------- */
+let netRaf=0,netInit=false,netDraw=null,netSize=null;
+function network(){
+  const cv=$('#net');if(!cv)return;const ctx=cv.getContext('2d');
+  if(!netInit){netInit=true;let w=0,h=0,nodes=[],mouse={x:-999,y:-999};
+    const rgb=()=>{const cs=getComputedStyle(document.documentElement);return [cs.getPropertyValue('--net').trim()||'14,165,103',cs.getPropertyValue('--sunrgb').trim()||'239,174,26']};
+    let col=rgb();window.__netCol=()=>{col=rgb()};
+    netSize=function(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+      const n=Math.round(Math.min(110,Math.max(30,w*h/15000)));nodes=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:1.6+Math.random()*2.6,s:Math.random()<.14}))};
+    netDraw=function(){ctx.clearRect(0,0,w,h);
+      for(const a of nodes){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>w)a.vx*=-1;if(a.y<0||a.y>h)a.vy*=-1;
+        const dx=mouse.x-a.x,dy=mouse.y-a.y,d=Math.hypot(dx,dy);if(d<170){a.x+=dx*.012;a.y+=dy*.012}}
+      for(let i=0;i<nodes.length;i++){const a=nodes[i];for(let j=i+1;j<nodes.length;j++){const b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<130){ctx.strokeStyle=`rgba(${col[0]},${(1-d/130)*.32})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}}
+      for(const a of nodes){ctx.fillStyle=`rgba(${a.s?col[1]:col[0]},${a.s?.9:.6})`;ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fill()}};
+    addEventListener('resize',()=>{if(document.body.classList.contains('home')){netSize();netDraw()}});
+    addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+    document.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-999});
+  }
+  netSize();netDraw();
+  function loop(){if(!document.body.classList.contains('home'))return;if(!document.hidden)netDraw();netRaf=requestAnimationFrame(loop)}
+  if(!RM){cancelAnimationFrame(netRaf);loop()}
+}
+
+/* ---------- router ---------- */
+function route(){
+  const hash=location.hash.replace('#','')||'home';let r=hash,view='';cancelAnimationFrame(netRaf);clearTimeout(spotTimer);
+  if(!DATA.length)return;
+  if(hash.startsWith('s-')){view=V.profile(hash.slice(2));r='explore'}
+  else if(hash.startsWith('cat-')){state.cat=hash.slice(4);state.crazy=false;r='explore';view=V.explore()}
+  else if(hash==='explore'){view=V.explore()}
+  else if(V[hash]&&hash!=='profile'){view=V[hash]()}
+  else{r='home';view=V.home()}
+  if(r==='home'||hash==='explore'||hash.startsWith('cat-'))state.last=r==='home'?'home':'explore';
+  document.body.classList.toggle('home',r==='home');setNav(r);const v=$('#view');v.innerHTML=view;scrollTo(0,0);
+  if(r==='home'){network();spotlight()}
+  if(r==='explore'&&!hash.startsWith('s-'))renderGrid();
+  if(hash==='ideas')$('#ideabody').innerHTML=ideaBody();
+  activate(v);tilt(v);
+}
+addEventListener('hashchange',route);
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;
+  if(a==='seg'){state[t.dataset.k]=v;syncControls();renderGrid()}
+  else if(a==='chip'){if(v==='crazy'){state.crazy=!state.crazy;state.cat='all'}else{state.crazy=false;state.cat=v}syncControls();renderGrid()}
+  else if(a==='surprise'){const s=DATA[Math.floor(Math.random()*DATA.length)];location.hash='s-'+s.id}
+  else if(a==='sortnew'){state.sort='new'}
+  else if(a==='spot'){window.__spotShow&&window.__spotShow(+v)}
+  else if(a==='tab'){state.tab=+v;$('#tabs').style.setProperty('--i',v);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));const b=$('#ideabody');b.innerHTML=ideaBody();activate(b)}
+  else if(a==='acc'){const c=t.closest('.ac'),open=c.classList.toggle('open');t.setAttribute('aria-expanded',open)}
+  else if(a==='back'){e.preventDefault();location.hash=state.last==='home'?'home':'explore'}
+  else if(a==='clear'){Object.assign(state,{cat:'all',q:'',region:'all',stage:'all',crazy:false});const q=$('#q');q.value='';$('#sbox').classList.remove('has');const st=$('#stage');if(st)st.value='all';if(location.hash.startsWith('#cat-'))history.replaceState(null,'','#explore');syncControls();renderGrid()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='stage'){state.stage=e.target.value;renderGrid()}if(e.target.id==='sort'){state.sort=e.target.value;renderGrid()}});
+$('#q').addEventListener('input',e=>{state.q=e.target.value.trim();$('#sbox').classList.toggle('has',!!state.q);
+  if(state.q){state.cat='all';state.crazy=false;state.region='all';state.stage='all'}
+  const onEx=location.hash==='#explore'||location.hash.startsWith('#cat-');
+  if(!onEx){location.hash='explore'}
+  else{if(location.hash.startsWith('#cat-'))history.replaceState(null,'','#explore');syncControls();const st=$('#stage');if(st)st.value=state.stage;renderGrid()}});
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();$('#q').focus()}});
+$('#theme').addEventListener('click',()=>{const d=document.documentElement;const dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  const n=dark?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(_){}setTimeout(()=>window.__netCol&&window.__netCol(),30)});
+try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(_){}
+matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(()=>window.__netCol&&window.__netCol(),30));
+
+/* ---------- boot ---------- */
+fetch('startups.json').then(r=>r.json()).then(d=>{DATA=d;route()}).catch(()=>{$('#view').innerHTML='<div class="empty">Could not load the startup data. Please reload the page.</div>'});
+</script>
