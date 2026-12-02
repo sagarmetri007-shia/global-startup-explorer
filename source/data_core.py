@@ -381,6 +381,7 @@ EXTRA = [
 
 # ---------- historical / not-active ----------
 HIST = [
+    {'n': 'Pixelfarming Robotics', 'c': 'Netherlands', 'why': 'Declared bankrupt 18 Nov 2026 (Robot One laser weeder)', 'src': 'https://www.aixpoint.de/en/agtech-news', 'lesson': 'Laser-weeding hardware is capital-heavy; the winners will need per-acre economics.'},
  dict(n="FarmWise Labs", c="United States", why="Wound down Apr 2025; business acquired by Taylor Farms", src="https://agfundernews.com/salad-giant-taylor-farms-acquires-beleaguered-ai-powered-weeding-startup-farmwise", lesson="AI weeding robots are hard to commercialise - capex and per-acre economics."),
  dict(n="Benson Hill", c="United States", why="Filed Chapter 11 in 2025", src="https://www.benson-hill.com", lesson="Crop-genetics 'ingredient' play struggled with commodity economics."),
  dict(n="Bowery Farming", c="United States", why="Shut down late 2024", src="https://www.boweryfarming.com", lesson="Vertical farming at scale is energy and capex-heavy."),
@@ -414,7 +415,8 @@ def build_startups():
     from data_more import entries
     from data_more2 import entries as entries2
     from data_more3 import entries as entries3
-    rows += EXTRA + entries(E) + entries2(E) + entries3(E)
+    from data_more4 import entries as entries4
+    rows += EXTRA + entries(E) + entries2(E) + entries3(E) + entries4(E)
     for i, s in enumerate(rows):
         a, n, b, im, t, ind = s["r"]
         s["score"] = min(100, a*5 + n*4 + b*3 + im*3 + t*2 + ind*2 + s.get("combo", 0))
