@@ -99,7 +99,7 @@ def entries(E):
        "Chemical-free mosquito trap.","Copies human attraction signals.",
        "Hardware","Heat/light/CO2 attractant","","Growing",(1,3,3,3,3,3),1,"hardware",["Pest Control","Hardware"],
        "Sells traps.","Vector-borne disease is a major issue in India.",
-       src="https://sunset.com/lifestyle/tech/techcrunch-disrupt-2026-tech-products")
+       st="Listed at TechCrunch Disrupt 2026; coverage describes the product differently (trap vs early-warning sensor network) - confirm before relying",src="https://sunset.com/lifestyle/tech/techcrunch-disrupt-2026-tech-products")
     v2("BugBiome","Agriculture","Biologicals","United Kingdom",None,None,
        "Norwich-based maker of microbial insecticides.",
        "Microbe-based crop protection.","Biological alternative to chemical insecticides.",
