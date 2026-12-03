@@ -1,6 +1,6 @@
 # Global Startup Explorer
 
-Interactive dashboard of 216 researched startups (agri-first, 32 countries) plus 13 historical/closed cases.
+Interactive dashboard of 222 researched startups (agri-first, 32 countries) plus 13 historical/closed cases.
 
 - `index.html` + `startups.json` — the dashboard (keep them side by side)
 - `Global_Startup_Database.xlsx` — Excel master database

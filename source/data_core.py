@@ -417,7 +417,8 @@ def build_startups():
     from data_more3 import entries as entries3
     from data_more4 import entries as entries4
     from data_more5 import entries as entries5
-    rows += EXTRA + entries(E) + entries2(E) + entries3(E) + entries4(E) + entries5(E)
+    from data_more6 import entries as entries6
+    rows += EXTRA + entries(E) + entries2(E) + entries3(E) + entries4(E) + entries5(E) + entries6(E)
     for i, s in enumerate(rows):
         a, n, b, im, t, ind = s["r"]
         s["score"] = min(100, a*5 + n*4 + b*3 + im*3 + t*2 + ind*2 + s.get("combo", 0))

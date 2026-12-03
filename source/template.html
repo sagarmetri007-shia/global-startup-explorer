@@ -34,6 +34,9 @@ p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inheri
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 .wrap{max-width:1160px;margin:0 auto;width:100%}
 .shot{margin:26px 0 6px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}.shot img{display:block;width:100%;max-height:360px;object-fit:cover}.shot figcaption{padding:12px 16px;font-size:13px;color:var(--mute)}.shot a{color:var(--accent-ink);font-weight:600}
+.hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:min(310px,82%);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:thin}.hscroll>*{scroll-snap-align:start}
+.pillst.new{background:var(--sun);color:#3a2a00;font-weight:700;animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.12)}}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--sun),var(--sky));z-index:60;transition:width .1s}
 /* ambient blobs */
 .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .blob{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
@@ -114,14 +117,14 @@ body.home #net{display:block}
 .spot:hover .dots button.on::after{animation-play-state:paused}
 /* category cards */
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
-.cat{position:relative;text-align:left;padding:20px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(6px);overflow:hidden;display:grid;gap:30px;
+.cat{--c:var(--accent);position:relative;text-align:left;padding:20px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,transparent),transparent 65%),color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(6px);overflow:hidden;display:grid;gap:30px;
   transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s}
-.cat::before{content:"";position:absolute;inset:auto -30% -70% -30%;height:100%;border-radius:50%;background:var(--accent);transform:translateY(60%);transition:transform .6s cubic-bezier(.2,.8,.2,1);z-index:0}
-.cat:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--accent)}
+.cat::before{content:"";position:absolute;inset:auto -30% -70% -30%;height:100%;border-radius:50%;background:var(--c);transform:translateY(60%);transition:transform .6s cubic-bezier(.2,.8,.2,1);z-index:0}
+.cat:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--c)}
 .cat:hover::before{transform:translateY(8%)}
 .cat>*{position:relative;z-index:1;transition:color .4s}
 .cat:hover>*{color:var(--bg)}
-.cat svg{width:30px;height:30px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .6s cubic-bezier(.3,1.6,.4,1),stroke .4s}
+.cat svg{width:30px;height:30px;stroke:var(--c);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .6s cubic-bezier(.3,1.6,.4,1),stroke .4s}
 .cat:hover svg{stroke:var(--bg);transform:rotate(-12deg) scale(1.25)}
 .cat b{font-family:var(--fd);font-size:17px;display:block}.cat small{font-size:13px;color:var(--mute);transition:color .4s}.cat:hover small{color:var(--bg)}
 /* cards */
@@ -256,7 +259,7 @@ select:hover{border-color:var(--accent)}
   .marq .track{animation:none}.rv.pre{opacity:1;transform:none}}
 </style>
 
-<canvas id="net" aria-hidden="true"></canvas>
+<div id="prog"></div><canvas id="net" aria-hidden="true"></canvas>
 <div class="blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="wrap">
   <header class="top">
@@ -353,7 +356,7 @@ const cardLine=s=>{const k=LENS[state.lens][1];return s[k]||s.usp||s.w};
 function card(s,i){return `<a class="card" href="#s-${s.id}" style="--i:${i}">
   <div class="hd"><div style="min-width:0"><div class="nm">${esc(s.n)}</div><div class="mt">${esc(s.c)} &middot; ${esc(s.sub)}</div></div>${ringSVG(s.score,46,4)}</div>
   <p class="tx" key="${state.lens}">${esc(cardLine(s))}</p>
-  <div class="ft"><div class="tags"><span class="pillst st-${s.stage}">${s.stage}</span>${s.stat!=='Operating'?'<span class="pillst warn">Unverified</span>':''}</div></div></a>`}
+  <div class="ft"><div class="tags"><span class="pillst st-${s.stage}">${s.stage}</span>${s.disc>='2026-12-02'?'<span class="pillst new">NEW</span>':''}${s.stat!=='Operating'?'<span class="pillst warn">Unverified</span>':''}</div></div></a>`}
 
 /* ---------- nav ---------- */
 function setNav(r){const items=[['home','Home'],['explore','Explore'],['learn','Learn'],['ideas','Ideas'],['closed','Closed']];
@@ -376,9 +379,11 @@ V.home=()=>{
   <div class="marq" style="--s:1"><div class="track">${row(names.slice(0,half))}</div><div class="track r">${row(names.slice(half))}</div></div>
   <section class="sec rv" style="--s:2"><div class="sechead"><div><h2>Sounds impossible. Is real.</h2></div></div><div class="spot" id="spot"></div></section>
   <section class="sec rv"><div class="sechead"><h2>Pick a world</h2><a class="link" href="#explore">All startups <span>&rarr;</span></a></div>
-    <div class="cats">${CATS.slice(0,10).map(c=>`<a class="cat" href="#cat-${slug(c[0])}"><div>${ico(c[3])}</div><div><b>${c[0]}</b><small>${DATA.filter(s=>inCat(s,c)).length} startups</small></div></a>`).join('')}</div></section>
+    <div class="cats">${CATS.slice(0,10).map((c,ci)=>`<a class="cat" style="--c:hsl(${[152,32,200,265,12,45,175,330,225,95][ci%10]} 62% 42%)" href="#cat-${slug(c[0])}"><div>${ico(c[3])}</div><div><b>${c[0]}</b><small>${DATA.filter(s=>inCat(s,c)).length} startups</small></div></a>`).join('')}</div></section>
   <section class="sec rv"><div class="sechead"><h2>Just added</h2><a class="link" href="#explore" data-act="sortnew">See newest <span>&rarr;</span></a></div>
     <div class="grid">${fresh.map((s,i)=>card(s,i)).join('')}</div></section>
+  <section class="sec rv"><div class="sechead"><h2>Made in India</h2><a class="link" href="#explore" data-act="india">All Indian startups <span>&rarr;</span></a></div>
+    <div class="hscroll">${DATA.filter(s=>s.ind).sort((a,b)=>b.score-a.score).slice(0,12).map((s,i)=>card(s,i)).join('')}</div></section>
   <section class="sec rv"><div class="spot" style="grid-template-columns:1fr;text-align:left"><div><div class="tag">Ideas</div><h3>What could be the next big business?</h3><p>30 business models and 10 market gaps, with notes on how they could work in India.</p><div class="cta" style="margin-top:22px;animation:none"><a class="btn p" href="#ideas">See the ideas</a></div></div></div></section>
   <p class="foot">Scores measure relevance to agriculture and related fields, not investment potential. Entries marked Unverified are real companies whose current status was not re-checked in November 2026.</p>
   </div>`};
@@ -472,6 +477,7 @@ function network(){
 }
 
 /* ---------- router ---------- */
+addEventListener('scroll',()=>{const h=document.documentElement,m=h.scrollHeight-innerHeight;document.getElementById('prog').style.width=(m>0?scrollY/m*100:0)+'%'},{passive:true});
 function route(){
   const hash=location.hash.replace('#','')||'home';let r=hash,view='';cancelAnimationFrame(netRaf);clearTimeout(spotTimer);
   if(!DATA.length)return;
@@ -494,6 +500,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;
   if(a==='seg'){state[t.dataset.k]=v;syncControls();renderGrid()}
   else if(a==='chip'){if(v==='crazy'){state.crazy=!state.crazy;state.cat='all'}else{state.crazy=false;state.cat=v}syncControls();renderGrid()}
+  else if(a==='india'){state.region='india';}
   else if(a==='surprise'){const s=DATA[Math.floor(Math.random()*DATA.length)];location.hash='s-'+s.id}
   else if(a==='sortnew'){state.sort='new'}
   else if(a==='spot'){window.__spotShow&&window.__spotShow(+v)}
