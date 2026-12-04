@@ -391,6 +391,8 @@ V.home=()=>{
     <div class="lb">${DATA.slice().sort((a,b)=>b.score-a.score).slice(0,10).map((s,i)=>`<a class="lbr" href="#s-${s.id}" style="--i:${i};--v:${s.score}"><span class="n">${i+1}</span><span class="nm">${esc(s.n)}<small>${esc(s.cat)} &middot; ${esc(s.c)}</small></span><span class="bar"><i></i></span><b>${s.score}</b></a>`).join('')}</div></section>
   <section class="sec rv"><div class="sechead"><h2>Crazy ideas</h2><a class="link" href="#explore" data-act="crazy">All crazy ones <span>&rarr;</span></a></div>
     <div class="hscroll">${DATA.filter(s=>s.crazy).sort((a,b)=>b.disc.localeCompare(a.disc)||b.score-a.score).slice(0,14).map((s,i)=>card(s,i)).join('')}</div></section>
+  <section class="sec rv"><div class="sechead"><h2>Space &amp; beyond</h2><a class="link" href="#cat-spacetech">All space startups <span>&rarr;</span></a></div>
+    <div class="hscroll">${DATA.filter(s=>s.cat==='SpaceTech'||(s.tags||[]).some(x=>/space/i.test(x))).sort((a,b)=>b.score-a.score).slice(0,14).map((s,i)=>card(s,i)).join('')}</div></section>
   <section class="sec rv"><div class="sechead"><h2>Made in India</h2><a class="link" href="#explore" data-act="india">All Indian startups <span>&rarr;</span></a></div>
     <div class="hscroll">${DATA.filter(s=>s.ind).sort((a,b)=>b.score-a.score).slice(0,12).map((s,i)=>card(s,i)).join('')}</div></section>
   <section class="sec rv"><div class="spot" style="grid-template-columns:1fr;text-align:left"><div><div class="tag">Ideas</div><h3>What could be the next big business?</h3><p>30 business models and 10 market gaps, with notes on how they could work in India.</p><div class="cta" style="margin-top:22px;animation:none"><a class="btn p" href="#ideas">See the ideas</a></div></div></div></section>
