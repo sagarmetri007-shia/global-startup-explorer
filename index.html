@@ -37,6 +37,11 @@ p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inheri
 .hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:min(310px,82%);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:thin}.hscroll>*{scroll-snap-align:start}
 .pillst.new{background:var(--sun);color:#3a2a00;font-weight:700;animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.12)}}
 #prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--sun),var(--sky));z-index:60;transition:width .1s}
+.lb{display:grid;gap:10px}.lbr{display:grid;grid-template-columns:34px minmax(0,1.2fr) minmax(0,2fr) 44px;gap:14px;align-items:center;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(6px);transition:transform .3s,border-color .3s,box-shadow .3s}
+.lbr:hover{transform:translateX(6px);border-color:var(--accent);box-shadow:var(--shadow)}.lbr .n{font-family:var(--fd);font-weight:700;font-size:20px;color:var(--accent)}.lbr .nm{font-weight:600;min-width:0}.lbr small{display:block;font-weight:400;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbr .bar{height:8px;border-radius:9px;background:var(--accent-soft);overflow:hidden}.lbr .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--sun));transition:width 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--i)*70ms)}
+.rv:not(.pre) .lbr .bar i{width:calc(var(--v)*1%)}.lbr b{font-family:var(--fd);text-align:right}
+@media(max-width:600px){.lbr{grid-template-columns:28px 1fr 38px}.lbr .bar{display:none}}
 /* ambient blobs */
 .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .blob{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
@@ -382,6 +387,10 @@ V.home=()=>{
     <div class="cats">${CATS.slice(0,10).map((c,ci)=>`<a class="cat" style="--c:hsl(${[152,32,200,265,12,45,175,330,225,95][ci%10]} 62% 42%)" href="#cat-${slug(c[0])}"><div>${ico(c[3])}</div><div><b>${c[0]}</b><small>${DATA.filter(s=>inCat(s,c)).length} startups</small></div></a>`).join('')}</div></section>
   <section class="sec rv"><div class="sechead"><h2>Just added</h2><a class="link" href="#explore" data-act="sortnew">See newest <span>&rarr;</span></a></div>
     <div class="grid">${fresh.map((s,i)=>card(s,i)).join('')}</div></section>
+  <section class="sec rv"><div class="sechead"><h2>Top 10 right now</h2><a class="link" href="#explore">Full ranking <span>&rarr;</span></a></div>
+    <div class="lb">${DATA.slice().sort((a,b)=>b.score-a.score).slice(0,10).map((s,i)=>`<a class="lbr" href="#s-${s.id}" style="--i:${i};--v:${s.score}"><span class="n">${i+1}</span><span class="nm">${esc(s.n)}<small>${esc(s.cat)} &middot; ${esc(s.c)}</small></span><span class="bar"><i></i></span><b>${s.score}</b></a>`).join('')}</div></section>
+  <section class="sec rv"><div class="sechead"><h2>Crazy ideas</h2><a class="link" href="#explore" data-act="crazy">All crazy ones <span>&rarr;</span></a></div>
+    <div class="hscroll">${DATA.filter(s=>s.crazy).sort((a,b)=>b.disc.localeCompare(a.disc)||b.score-a.score).slice(0,14).map((s,i)=>card(s,i)).join('')}</div></section>
   <section class="sec rv"><div class="sechead"><h2>Made in India</h2><a class="link" href="#explore" data-act="india">All Indian startups <span>&rarr;</span></a></div>
     <div class="hscroll">${DATA.filter(s=>s.ind).sort((a,b)=>b.score-a.score).slice(0,12).map((s,i)=>card(s,i)).join('')}</div></section>
   <section class="sec rv"><div class="spot" style="grid-template-columns:1fr;text-align:left"><div><div class="tag">Ideas</div><h3>What could be the next big business?</h3><p>30 business models and 10 market gaps, with notes on how they could work in India.</p><div class="cta" style="margin-top:22px;animation:none"><a class="btn p" href="#ideas">See the ideas</a></div></div></div></section>
@@ -501,6 +510,7 @@ document.addEventListener('click',e=>{
   if(a==='seg'){state[t.dataset.k]=v;syncControls();renderGrid()}
   else if(a==='chip'){if(v==='crazy'){state.crazy=!state.crazy;state.cat='all'}else{state.crazy=false;state.cat=v}syncControls();renderGrid()}
   else if(a==='india'){state.region='india';}
+  else if(a==='crazy'){state.crazy=true;}
   else if(a==='surprise'){const s=DATA[Math.floor(Math.random()*DATA.length)];location.hash='s-'+s.id}
   else if(a==='sortnew'){state.sort='new'}
   else if(a==='spot'){window.__spotShow&&window.__spotShow(+v)}
