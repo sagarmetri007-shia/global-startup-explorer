@@ -98,3 +98,55 @@ simple("Tech Glossary", ["Key", "Technology", "Plain-language explanation"], [(k
 wb.save(os.path.join(OUT, "Global_Startup_Database.xlsx"))
 
 print(len(data), "startups;", Counter(s['ver'] for s in data), "countries", len({s['c'] for s in data}))
+
+# ---------------- Startup Master Sheet (details, funding, founders, competitors) ----------------
+# Fill gaps by dropping research into enrich/out_*.json or enrich/manual.json: [{"n": name, "founders","ceo","founded","hq","met","funding","investors","web","competitors","src"}]
+import glob, re
+ENR = {}
+for fp in sorted(glob.glob(os.path.join(HERE, "enrich", "out_*.json"))) + [os.path.join(HERE, "enrich", "manual.json")]:
+    try:
+        for r in json.load(open(fp, encoding="utf-8")):
+            ENR.setdefault(r["n"], {}).update({k: v for k, v in r.items() if v not in ("", None)})
+    except Exception: pass
+CEO_STATED = {"InspeCity": "Arindrajit Chowdhury (Founder & CEO)", "Kepler Aerospace": "Navneet Singh (Founder & CEO)"}
+def investors_from(s):
+    m = _re.search(r"(?:led by|backed by|investors?:?|from)\s+([^;()]+?)(?:\s*\(|;|$)", (s.get("st") or "") + ";")
+    return m.group(1).strip() if m else ""
+NV = "Not yet verified"
+rows = []
+for s in data:
+    e = ENR.get(s["n"], {})
+    peers = [p["n"] for p in data if p["sub"] == s["sub"] and p["n"] != s["n"]][:4] or [p["n"] for p in data if p["cat"] == s["cat"] and p["n"] != s["n"]][:4]
+    comp = e.get("competitors") or ("Comparable startups in this database: " + ", ".join(peers) if peers else NV)
+    rows.append([s["n"], s["cat"], s["sub"], s["c"], e.get("founded") or s["f"] or NV, e.get("founders") or s["fo"] or NV,
+                 CEO_STATED.get(s["n"]) or e.get("ceo") or NV, e.get("met") or "Not publicly documented in sources checked",
+                 e.get("funding") or s["fund"] or NV, e.get("investors") or investors_from(s) or NV,
+                 e.get("web") or s["web"] or NV, comp, e.get("hq") or "", s["ver"], e.get("src") or s["src"], s["disc"]])
+HEAD = ["Startup", "Sector", "Sub-sector", "Country", "Founded", "Founder(s)", "CEO", "Where the founders met", "Funding (amount / round / date)",
+        "Investors / backers", "Website", "Competitors (or comparable startups)", "HQ", "Verification", "Source", "Added on"]
+WID = [26, 16, 22, 14, 9, 30, 26, 28, 34, 34, 34, 44, 16, 9, 40, 11]
+def master(ws):
+    ws.append(HEAD)
+    for i, w in enumerate(WID, 1):
+        c = ws.cell(1, i); c.fill = HDR; c.font = HF; c.alignment = Alignment(wrap_text=True, vertical="center"); ws.column_dimensions[get_column_letter(i)].width = w
+    for r in rows: ws.append(r)
+    for row in ws.iter_rows(min_row=2):
+        for c in row:
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+            if c.value == NV: c.font = Font(color="999999", italic=True)
+        for idx in (10, 14):
+            v = row[idx].value
+            if v and str(v).startswith("http"): row[idx].hyperlink = v; row[idx].font = Font(color="1F7A4D", underline="single")
+    ws.freeze_panes = "B2"; ws.auto_filter.ref = f"A1:{get_column_letter(len(HEAD))}{len(rows)+1}"
+wb2 = Workbook(); ws2 = wb2.active; ws2.title = "Startup Master"; master(ws2)
+n = wb2.create_sheet("Notes")
+for t in ["Startup Master Sheet - rebuilt every time startups are added to the explorer.",
+          "'Not yet verified' = no source I have read states it; nothing is guessed.",
+          "Competitors: where not researched, the sheet lists comparable startups from the same sub-sector in this database.",
+          "CEO / where founders met: only filled when a source states it.", f"Rows: {len(rows)}. Built {today}."]: n.append([t])
+n.column_dimensions["A"].width = 110
+wb2.save(os.path.join(OUT, "Startup_Master_Sheet.xlsx"))
+wbm = __import__("openpyxl").load_workbook(os.path.join(OUT, "Global_Startup_Database.xlsx"))
+if "Startup Master" in wbm.sheetnames: del wbm["Startup Master"]
+master(wbm.create_sheet("Startup Master", 1)); wbm.save(os.path.join(OUT, "Global_Startup_Database.xlsx"))
+print("master sheet rows", len(rows), "with ceo", sum(r[6] != NV for r in rows), "with investors", sum(r[9] != NV for r in rows), "founders", sum(r[5] != NV for r in rows))
