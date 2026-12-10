@@ -13,7 +13,7 @@ from openpyxl.utils import get_column_letter
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out"); os.makedirs(OUT, exist_ok=True)
 data = build_startups()
-today = "2026-11-29"
+today = "2026-12-10"
 meta = {"batch": 5, "date": today}
 
 IMGDIR = os.path.join(HERE, "images")   # drop photos here named like the startup slug (e.g. halter.jpg), then rebuild
@@ -30,6 +30,18 @@ for s in data:
         c = CAPS.get(_re.sub(r"[^a-z0-9]+", "-", s["n"].lower()).strip("-"), {})
         if c.get("c"): s["cap"] = c["c"]
         if c.get("u"): s["imgsrc"] = c["u"]
+from urllib.parse import quote as _q
+try: LI = json.load(open(os.path.join(HERE, "enrich", "linkedin.json"), encoding="utf-8"))
+except Exception: LI = {}
+def _one(w):
+    w = (w or "").strip().replace("\n", " ")
+    m = _re.match(r"(.+?[.!?])(\s|$)", w); t = m.group(1) if m else w
+    return t if len(t) <= 160 else t[:157].rsplit(" ", 1)[0] + "..."
+for s in data:
+    if s["c"] == "India":
+        s["one"] = _one(s.get("w"))
+        s["li"] = LI.get(s["n"]) or "https://www.linkedin.com/search/results/companies/?keywords=" + _q(s["n"])
+        s["lis"] = 0 if s["n"] in LI else 1
 json.dump(data, open(os.path.join(OUT, "startups_master.json"), "w"), indent=1, ensure_ascii=False)
 
 html = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
@@ -121,10 +133,10 @@ for s in data:
     rows.append([s["n"], s["cat"], s["sub"], s["c"], e.get("founded") or s["f"] or NV, e.get("founders") or s["fo"] or NV,
                  CEO_STATED.get(s["n"]) or e.get("ceo") or NV, e.get("met") or "Not publicly documented in sources checked",
                  e.get("funding") or s["fund"] or NV, e.get("investors") or investors_from(s) or NV,
-                 e.get("web") or s["web"] or NV, comp, e.get("hq") or "", s["ver"], e.get("src") or s["src"], s["disc"]])
+                 e.get("web") or s["web"] or NV, comp, e.get("hq") or "", s["ver"], e.get("src") or s["src"], s["disc"], s.get("one", ""), s.get("li", "")])
 HEAD = ["Startup", "Sector", "Sub-sector", "Country", "Founded", "Founder(s)", "CEO", "Where the founders met", "Funding (amount / round / date)",
-        "Investors / backers", "Website", "Competitors (or comparable startups)", "HQ", "Verification", "Source", "Added on"]
-WID = [26, 16, 22, 14, 9, 30, 26, 28, 34, 34, 34, 44, 16, 9, 40, 11]
+        "Investors / backers", "Website", "Competitors (or comparable startups)", "HQ", "Verification", "Source", "Added on", "What they do (Indian startups, one line)", "LinkedIn page (Indian startups)"]
+WID = [26, 16, 22, 14, 9, 30, 26, 28, 34, 34, 34, 44, 16, 9, 40, 11, 60, 44]
 def master(ws):
     ws.append(HEAD)
     for i, w in enumerate(WID, 1):
@@ -134,7 +146,7 @@ def master(ws):
         for c in row:
             c.alignment = Alignment(wrap_text=True, vertical="top")
             if c.value == NV: c.font = Font(color="999999", italic=True)
-        for idx in (10, 14):
+        for idx in (10, 14, 17):
             v = row[idx].value
             if v and str(v).startswith("http"): row[idx].hyperlink = v; row[idx].font = Font(color="1F7A4D", underline="single")
     ws.freeze_panes = "B2"; ws.auto_filter.ref = f"A1:{get_column_letter(len(HEAD))}{len(rows)+1}"
